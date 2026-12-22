@@ -1,40 +1,26 @@
 /**
  * Andean Exclusive Tours - Hero Video Controller
- * Video Oficial: Peru Travel (https://www.youtube.com/watch?v=B_8bbKn3amE)
- * Reproducción de video completo en bucle nativo continuo (sin restricciones de tiempo).
- * Totalmente silencioso, sin botones ni controles de YouTube en pantalla.
- * Exclusivo para pantallas de escritorio (PC >= 992px).
+ * Carga progresiva no-bloqueante del video hero (solo pantallas >= 768px).
+ * En celulares (< 768px) no descarga la API ni el iframe de YouTube para máxima velocidad.
  */
 
 export function initHeroVideo() {
     const hero = document.querySelector('.hero');
     const videoWrap = document.getElementById('hero-video-wrap');
-    const playerContainer = document.getElementById('hero-yt-player');
-    if (!hero || !videoWrap || !playerContainer) return;
+    if (!hero || !videoWrap) return;
 
-    // Respetar preferencias de accesibilidad de movimiento reducido
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        if (typeof window.aeDismissPreloader === 'function') {
-            window.aeDismissPreloader();
-        }
         return;
     }
 
-    // Activo para tablets y pantallas de escritorio (>= 768px)
     const mediaQuery = window.matchMedia('(min-width: 768px)');
     if (!mediaQuery.matches) {
-        // En celulares (< 768px) no cargamos video: mantenemos la fotografía optimizada para móviles
-        if (typeof window.aeDismissPreloader === 'function') {
-            setTimeout(window.aeDismissPreloader, 400);
-        }
         return;
     }
 
     const videoId = hero.dataset.heroVideoId || 'B_8bbKn3amE';
-
     let player = null;
-    let isCreated = false;
-    let isPlaying = true;
+    let isBootstrapped = false;
 
     function onPlayerReady(event) {
         player = event.target;
@@ -49,69 +35,79 @@ export function initHeroVideo() {
     function onPlayerStateChange(event) {
         if (!window.YT) return;
 
-        // Cuando YouTube confirma reproducción activa
         if (event.data === window.YT.PlayerState.PLAYING) {
             if (!hero.classList.contains('is-video-active')) {
-                // Con el <iframe> incrustado directamente en el HTML del servidor,
-                // el video arranca de inmediato en paralelo con la carga de la página.
-                // A los 3.2s de reproducción activa, los controles iniciales de YouTube
-                // ya se han auto-ocultado por completo detrás del preloader de lujo.
                 setTimeout(() => {
                     hero.classList.add('is-video-active');
-                    if (typeof window.aeDismissPreloader === 'function') {
-                        window.aeDismissPreloader();
-                    }
-                }, 3200);
+                }, 800);
             }
         } else if (event.data === window.YT.PlayerState.ENDED) {
-            // Bucle de respaldo continuo
             if (player && typeof player.playVideo === 'function') {
                 player.playVideo();
             }
         }
     }
 
-    function createPlayer() {
-        if (isCreated || !mediaQuery.matches) return;
-        const target = document.getElementById('hero-yt-player');
-        if (!target) return;
+    function mountIframeAndPlayer() {
+        if (!document.getElementById('hero-yt-player')) {
+            const iframe = document.createElement('iframe');
+            iframe.id = 'hero-yt-player';
+            iframe.title = 'Peru Travel Hero Video';
+            iframe.frameBorder = '0';
+            iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+            iframe.tabIndex = -1;
+            iframe.setAttribute('aria-hidden', 'true');
+            iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=1&mute=1&controls=0&loop=1&playlist=${videoId}&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&disablekb=1&fs=0&origin=${encodeURIComponent(window.location.origin)}`;
+            videoWrap.appendChild(iframe);
+        }
 
-        isCreated = true;
         try {
-            // Vinculación directa al <iframe> ya renderizado en el HTML
             player = new window.YT.Player('hero-yt-player', {
                 events: {
                     onReady: onPlayerReady,
-                    onStateChange: onPlayerStateChange
-                }
+                    onStateChange: onPlayerStateChange,
+                },
             });
         } catch (err) {
             console.debug('Error instantiating Hero YouTube Player', err);
-            if (typeof window.aeDismissPreloader === 'function') {
-                window.aeDismissPreloader();
-            }
         }
     }
 
-    // Exponer globalmente para el callback temprano de la API de YouTube
-    window.aeInitHeroVideo = createPlayer;
+    function bootstrapYouTube() {
+        if (isBootstrapped || !mediaQuery.matches) return;
+        isBootstrapped = true;
 
-    if (window.YT && window.YT.Player) {
-        createPlayer();
-    } else {
+        if (window.YT && window.YT.Player) {
+            mountIframeAndPlayer();
+            return;
+        }
+
         const prevCallback = window.onYouTubeIframeAPIReady;
-        window.onYouTubeIframeAPIReady = function() {
+        window.onYouTubeIframeAPIReady = function () {
             if (typeof prevCallback === 'function') prevCallback();
-            createPlayer();
+            mountIframeAndPlayer();
         };
+
+        if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+            const script = document.createElement('script');
+            script.src = 'https://www.youtube.com/iframe_api';
+            script.async = true;
+            document.head.appendChild(script);
+        }
     }
 
-    // Detectar cambios de tamaño de pantalla (PC <-> Móvil)
+    // Diferir la carga de YouTube hasta después del primer pintado / load completo
+    if (document.readyState === 'complete') {
+        setTimeout(bootstrapYouTube, 150);
+    } else {
+        window.addEventListener('load', () => setTimeout(bootstrapYouTube, 150), { once: true });
+    }
+
     mediaQuery.addEventListener('change', (e) => {
         if (e.matches) {
-            if (!isCreated) {
-                createPlayer();
-            } else if (player && typeof player.playVideo === 'function' && isPlaying) {
+            if (!isBootstrapped) {
+                bootstrapYouTube();
+            } else if (player && typeof player.playVideo === 'function') {
                 player.playVideo();
             }
         } else if (player && typeof player.pauseVideo === 'function') {

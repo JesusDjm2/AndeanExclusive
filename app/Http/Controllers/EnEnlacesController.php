@@ -6,41 +6,59 @@ use App\Models\Enblog;
 use App\Models\Esblog;
 use App\Models\Estour;
 use App\Models\Tour;
+use Illuminate\Support\Facades\Cache;
 
 class EnEnlacesController extends Controller
 {
+    private const TOUR_CARD_COLUMNS = ['id', 'nombre', 'slug', 'descripcionCorta', 'dias', 'imgThumb', 'created_at'];
+
+    private const BLOG_CARD_COLUMNS = ['id', 'slug', 'nombre', 'imgThumb', 'img', 'created_at', 'updated_at'];
+
     public function index()
     {
-        $tours = Tour::latest()->take(4)->get();
-        $tours2 = Tour::whereNotIn('id', $tours->pluck('id'))->latest()->get();
-        $blogs = Enblog::latest()->take(10)->get();
+        [$tours, $tours2, $blogs] = Cache::remember('public.home.en', now()->addMinutes(5), function () {
+            $tours = Tour::select(self::TOUR_CARD_COLUMNS)->latest()->take(4)->get();
+            $tours2 = Tour::select(self::TOUR_CARD_COLUMNS)->whereNotIn('id', $tours->pluck('id'))->latest()->get();
+            $blogs = Enblog::select(self::BLOG_CARD_COLUMNS)->latest()->take(10)->get();
+
+            return [$tours, $tours2, $blogs];
+        });
 
         return view('index', compact('blogs', 'tours', 'tours2'));
     }
 
     public function around()
     {
-        $tours = Tour::whereHas('categorias', function ($query) {
-            $query->where('nombre', 'Around Perú');
-        })->get();
+        $tours = Cache::remember('public.around.en', now()->addMinutes(5), function () {
+            return Tour::select(self::TOUR_CARD_COLUMNS)
+                ->with('categorias:id,nombre,slug')
+                ->whereHas('categorias', fn ($q) => $q->where('nombre', 'Around Perú'))
+                ->get();
+        });
 
         return view('around', compact('tours'));
     }
 
     public function experiences()
     {
-        $tours = Tour::whereHas('categorias', function ($query) {
-            $query->where('nombre', 'Exclusive Tours');
-        })->get();
+        $tours = Cache::remember('public.experiences.en', now()->addMinutes(5), function () {
+            return Tour::select(self::TOUR_CARD_COLUMNS)
+                ->with('categorias:id,nombre,slug')
+                ->whereHas('categorias', fn ($q) => $q->where('nombre', 'Exclusive Tours'))
+                ->get();
+        });
 
         return view('experiences', compact('tours'));
     }
 
     public function adventures()
     {
-        $tours = Tour::whereHas('categorias', function ($query) {
-            $query->where('nombre', 'Adventure tours');
-        })->get();
+        $tours = Cache::remember('public.adventures.en', now()->addMinutes(5), function () {
+            return Tour::select(self::TOUR_CARD_COLUMNS)
+                ->with('categorias:id,nombre,slug')
+                ->whereHas('categorias', fn ($q) => $q->where('nombre', 'Adventure tours'))
+                ->get();
+        });
 
         return view('adventures', compact('tours'));
     }
@@ -78,67 +96,61 @@ class EnEnlacesController extends Controller
     // Tours en español
     public function esIndex()
     {
-        $tours = Estour::latest()->take(4)->get();
-        $tours2 = Estour::whereNotIn('id', $tours->pluck('id'))->latest()->get();
-        $blogs = Esblog::latest()->take(10)->get();
+        [$tours, $tours2, $blogs] = Cache::remember('public.home.es', now()->addMinutes(5), function () {
+            $tours = Estour::select(self::TOUR_CARD_COLUMNS)->latest()->take(4)->get();
+            $tours2 = Estour::select(self::TOUR_CARD_COLUMNS)->whereNotIn('id', $tours->pluck('id'))->latest()->get();
+            $blogs = Esblog::select(self::BLOG_CARD_COLUMNS)->latest()->take(10)->get();
+
+            return [$tours, $tours2, $blogs];
+        });
 
         return view('index-castellano', compact('blogs', 'tours', 'tours2'));
     }
 
     public function experiencias()
     {
-        $tours = Estour::query()
-            ->whereHas('categorias', function ($query) {
-                $query->whereIn('nombre', [
-                    'Tours Exclusivos',
-                    'Exclusive Tours',
-                    'Exclusivos',
-                ]);
-            })
-            ->get();
+        $tours = Cache::remember('public.experiencias.es', now()->addMinutes(5), function () {
+            $items = Estour::select(self::TOUR_CARD_COLUMNS)
+                ->with('categorias:id,nombre,slug')
+                ->whereHas('categorias', fn ($q) => $q->whereIn('nombre', ['Tours Exclusivos', 'Exclusive Tours', 'Exclusivos']))
+                ->get();
 
-        if ($tours->isEmpty()) {
-            $tours = Estour::query()->latest()->get();
-        }
+            return $items->isEmpty()
+                ? Estour::select(self::TOUR_CARD_COLUMNS)->with('categorias:id,nombre,slug')->latest()->get()
+                : $items;
+        });
 
         return view('experiencias', compact('tours'));
     }
 
     public function alrededor()
     {
-        $tours = Estour::query()
-            ->whereHas('categorias', function ($query) {
-                $query->whereIn('nombre', [
-                    'Tours en Perú',
-                    'Around Perú',
-                    'Alrededor de Perú',
-                    'Alrededor Peru',
-                ]);
-            })
-            ->get();
+        $tours = Cache::remember('public.alrededor.es', now()->addMinutes(5), function () {
+            $items = Estour::select(self::TOUR_CARD_COLUMNS)
+                ->with('categorias:id,nombre,slug')
+                ->whereHas('categorias', fn ($q) => $q->whereIn('nombre', ['Tours en Perú', 'Around Perú', 'Alrededor de Perú', 'Alrededor Peru']))
+                ->get();
 
-        if ($tours->isEmpty()) {
-            $tours = Estour::query()->latest()->get();
-        }
+            return $items->isEmpty()
+                ? Estour::select(self::TOUR_CARD_COLUMNS)->with('categorias:id,nombre,slug')->latest()->get()
+                : $items;
+        });
 
         return view('alrededor-de-peru', compact('tours'));
     }
 
     public function caminatas()
     {
-        $tours = Estour::query()
-            ->whereHas('categorias', function ($query) {
-                $query->whereIn('nombre', [
-                    'Tours de Aventura',
-                    'Aventuras',
-                    'Adventure tours',
-                ]);
-            })
-            ->get();
+        $tours = Cache::remember('public.caminatas.es', now()->addMinutes(5), function () {
+            $items = Estour::select(self::TOUR_CARD_COLUMNS)
+                ->with('categorias:id,nombre,slug')
+                ->whereHas('categorias', fn ($q) => $q->whereIn('nombre', ['Tours de Aventura', 'Aventuras', 'Adventure tours']))
+                ->get();
 
-        if ($tours->isEmpty()) {
-            $tours = Estour::query()->latest()->get();
-        }
+            return $items->isEmpty()
+                ? Estour::select(self::TOUR_CARD_COLUMNS)->with('categorias:id,nombre,slug')->latest()->get()
+                : $items;
+        });
 
         return view('caminatas-peru', compact('tours'));
     }

@@ -8,7 +8,7 @@
 <div class="photo-wall" data-reveal-stagger>
     @foreach ($hotels as $i => $hotel)
         <article class="photo-tile photo-tile--gallery">
-            <img src="{{ asset($hotel['img']) }}" alt="{{ $hotel['name'] }} — {{ $hotel['place'] }}" loading="lazy" class="photo-tile__img">
+            <img src="{{ asset($hotel['img']) }}" alt="{{ $hotel['name'] }} — {{ $hotel['place'] }}" loading="lazy" decoding="async" class="photo-tile__img">
             <div class="photo-tile__body">
                 <span class="photo-tile__meta"><i class="fa fa-map-marker"></i> {{ $hotel['place'] }}</span>
                 <h3 class="photo-tile__title">{{ $hotel['name'] }}</h3>
