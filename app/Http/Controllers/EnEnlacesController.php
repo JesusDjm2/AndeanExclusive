@@ -12,7 +12,7 @@ class EnEnlacesController extends Controller
 {
     private const TOUR_CARD_COLUMNS = ['id', 'nombre', 'slug', 'descripcionCorta', 'dias', 'imgThumb', 'created_at'];
 
-    private const BLOG_CARD_COLUMNS = ['id', 'slug', 'nombre', 'imgThumb', 'img', 'created_at', 'updated_at'];
+    private const BLOG_CARD_COLUMNS = ['id', 'slug', 'nombre', 'imgThumb', 'created_at', 'updated_at'];
 
     public function index()
     {
