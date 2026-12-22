@@ -79,7 +79,7 @@
                             <p class="card-tour__excerpt">{{ $tour->descripcionCorta }}</p>
                             <div class="flex-between mt-xs">
                                 <span class="card-tour__meta"><i class="fa fa-clock-o"></i> {{ $tour->dias }} {{ $tour->dias == 1 ? 'día' : 'días' }}</span>
-                                <span class="card-tour__meta"><i class="fa fa-usd"></i> {{ $tour->precio }}.00</span>
+                                <span class="card-tour__meta"><i class="fa fa-diamond" aria-hidden="true"></i> Privado · A medida</span>
                             </div>
                         </div>
                     </a>
@@ -144,7 +144,7 @@
                             <p class="card-tour__excerpt">{{ $tour->descripcionCorta }}</p>
                             <div class="flex-between mt-xs">
                                 <span class="card-tour__meta"><i class="fa fa-clock-o"></i> {{ $tour->dias }} {{ $tour->dias == 1 ? 'día' : 'días' }}</span>
-                                <span class="card-tour__meta"><i class="fa fa-usd"></i> {{ $tour->precio }}.00</span>
+                                <span class="card-tour__meta"><i class="fa fa-diamond" aria-hidden="true"></i> Privado · A medida</span>
                             </div>
                         </div>
                     </a>

@@ -78,18 +78,10 @@
 
         <div class="card-tour__footer">
             <div class="card-tour__pricing">
-                @if ($tour->precio > 0)
-                    <span class="card-tour__price-label">{{ $isEs ? 'Desde' : 'From' }}</span>
-                    <div class="card-tour__price-group">
-                        <strong class="card-tour__price-val">US$ {{ number_format($tour->precio, 0) }}</strong>
-                        <span class="card-tour__price-per">{{ $isEs ? '/ persona' : '/ person' }}</span>
-                    </div>
-                @else
-                    <span class="card-tour__price-custom">
-                        <i class="fa fa-calendar-check-o" aria-hidden="true"></i>
-                        {{ $isEs ? 'Itinerario a medida' : 'Tailor-made journey' }}
-                    </span>
-                @endif
+                <span class="card-tour__price-custom">
+                    <i class="fa fa-diamond" aria-hidden="true"></i>
+                    {{ $isEs ? 'Tour privado · A medida' : 'Private & tailor-made' }}
+                </span>
             </div>
 
             <div class="card-tour__actions">

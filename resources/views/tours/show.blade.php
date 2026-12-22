@@ -16,7 +16,8 @@
 
     $t = fn (string $key, array $replace = []) => __('tour.' . $key, $replace, $locale);
     $daysLabel = trans_choice('tour.days', (int) $tour->dias, ['count' => $tour->dias], $locale);
-    $price = (float) $tour->precio;
+    // Tours privados a medida: no se muestran precios en las vistas públicas.
+    $price = null;
     $category = $tour->categorias->first();
 
     $itinerary = \App\Support\TourContent::itinerary($tour->itinerario);
