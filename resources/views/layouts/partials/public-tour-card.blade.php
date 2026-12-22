@@ -79,8 +79,8 @@
         <div class="card-tour__footer">
             <div class="card-tour__pricing">
                 <span class="card-tour__price-custom">
-                    <i class="fa fa-diamond" aria-hidden="true"></i>
-                    {{ $isEs ? 'Tour privado · A medida' : 'Private & tailor-made' }}
+                    <i class="fa fa-sliders" aria-hidden="true"></i>
+                    {{ $isEs ? 'A medida' : 'Tailor-made' }}
                 </span>
             </div>
 
