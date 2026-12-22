@@ -15,7 +15,7 @@
         <div class="hero__media" data-parallax-container>
             <picture class="hero__poster">
                 <source media="(max-width: 768px)" srcset="{{ asset('img/responsive/machupicchu-mobile.webp') }}" type="image/webp">
-                <img src="{{ asset('img/machupicchu.webp') }}" alt="Machu Picchu, Cusco - Peru" loading="eager" fetchpriority="high" decoding="async" data-parallax="12">
+                <img src="{{ asset('img/machupicchu.webp') }}" alt="Machu Picchu, Cusco - Peru" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async" data-parallax="12">
             </picture>
             <div class="hero__video-wrap" id="hero-video-wrap" aria-hidden="true"></div>
         </div>
@@ -42,7 +42,7 @@
                 @foreach ($tours as $tour)
                     <a href="{{ route('tour.show', $tour->slug) }}" class="card-tour">
                         <div class="card-tour__media">
-                            <img src="{{ asset($tour->imgThumb) }}" alt="{{ $tour->nombre }}" loading="lazy">
+                            <img src="{{ asset($tour->imgThumb) }}" alt="{{ $tour->nombre }}" width="400" height="250" loading="lazy" decoding="async">
                         </div>
                         <div class="card-tour__body">
                             <h3 class="card-tour__title">{{ $tour->nombre }}</h3>
@@ -107,7 +107,7 @@
                 @foreach ($tours2 as $tour)
                     <a href="{{ route('tour.show', $tour->slug) }}" class="card-tour">
                         <div class="card-tour__media">
-                            <img src="{{ asset($tour->imgThumb) }}" alt="{{ $tour->nombre }}" loading="lazy">
+                            <img src="{{ asset($tour->imgThumb) }}" alt="{{ $tour->nombre }}" width="400" height="250" loading="lazy" decoding="async">
                         </div>
                         <div class="card-tour__body">
                             <h3 class="card-tour__title">{{ $tour->nombre }}</h3>
@@ -153,7 +153,7 @@
                     @foreach ($blogs as $blog)
                         <a href="{{ route('enblog.show', $blog->slug) }}" class="blog-card">
                             <div class="blog-card__media">
-                                <img src="{{ $blog->thumbUrl() }}" alt="{{ $blog->nombre }}" loading="lazy">
+                                <img src="{{ $blog->thumbUrl() }}" alt="{{ $blog->nombre }}" width="400" height="250" loading="lazy" decoding="async">
                             </div>
                             <div class="blog-card__body">
                                 @if ($blog->created_at)
