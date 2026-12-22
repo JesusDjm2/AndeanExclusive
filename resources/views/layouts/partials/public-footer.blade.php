@@ -32,7 +32,7 @@
     <div class="site-footer__grid">
         <div class="site-footer__brand">
             <a href="{{ route($homeRoute) }}" class="site-footer__logo">
-                <img src="{{ asset('img/Logo-blanco-andean.png') }}" alt="Andean Exclusive Tours" loading="lazy">
+                <img src="{{ asset('img/Logo-blanco-andean.png') }}" alt="Andean Exclusive Tours" width="142" height="48" loading="lazy" decoding="async">
             </a>
             <p class="site-footer__desc">{{ $t['tagline'] }}</p>
             <div class="site-footer__social">

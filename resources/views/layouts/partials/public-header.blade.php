@@ -17,7 +17,7 @@
 <header class="site-header" data-header>
     <div class="site-header__inner">
         <a href="{{ route($homeRoute) }}" class="site-header__logo" rel="home">
-            <img src="{{ asset('img/Logo-blanco-andean.png') }}" alt="Andean Exclusive Tours" width="180" height="48">
+            <img src="{{ asset('img/Logo-blanco-andean.png') }}" alt="Andean Exclusive Tours" width="142" height="48">
         </a>
 
         <nav class="site-nav" aria-label="{{ $locale === 'es' ? 'Navegación principal' : 'Main navigation' }}">
@@ -39,7 +39,7 @@
 <div class="mobile-nav" data-nav-panel aria-hidden="true">
     <div class="mobile-nav__head">
         <a href="{{ route($homeRoute) }}" class="mobile-nav__logo">
-            <img src="{{ asset('img/Logo-blanco-andean.png') }}" alt="Andean Exclusive Tours" width="150" height="40">
+            <img src="{{ asset('img/Logo-blanco-andean.png') }}" alt="Andean Exclusive Tours" width="118" height="40">
         </a>
         <button type="button" class="mobile-nav__close" data-nav-close aria-label="{{ $locale === 'es' ? 'Cerrar menú' : 'Close menu' }}">
             <i class="fa fa-times" aria-hidden="true"></i>

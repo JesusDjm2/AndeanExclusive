@@ -15,7 +15,7 @@
         <div class="hero__media" data-parallax-container>
             <picture class="hero__poster">
                 <source media="(max-width: 768px)" srcset="{{ asset('img/responsive/machupicchu-mobile.webp') }}" type="image/webp">
-                <img src="{{ asset('img/machupicchu.webp') }}" alt="Machu Picchu, Cusco - Perú" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async" data-parallax="12">
+                <img src="{{ asset('img/machupicchu.webp') }}" alt="Machu Picchu, Cusco - Perú" width="1919" height="990" loading="eager" fetchpriority="high" decoding="async" data-parallax="12">
             </picture>
             <div class="hero__video-wrap" id="hero-video-wrap" aria-hidden="true"></div>
         </div>
@@ -129,11 +129,11 @@
                 <h2 class="section-title section-title--sm">Nuestros Aliados</h2>
             </div>
             <div class="partner-logos" data-reveal>
-                <img src="{{ asset('img/logos/aatc.webp') }}" loading="lazy" alt="AATC Cusco">
-                <img src="{{ asset('img/logos/marca_peru.webp') }}" loading="lazy" alt="Marca Perú">
-                <img src="{{ asset('img/logos/regenera2.webp') }}" loading="lazy" alt="Regenera Cusco Perú">
-                <img src="{{ asset('img/logos/tripadvisor.webp') }}" loading="lazy" alt="TripAdvisor">
-                <img src="{{ asset('img/logos/PeruRail.webp') }}" loading="lazy" alt="PeruRail">
+                <img src="{{ asset('img/logos/aatc.webp') }}" width="350" height="210" loading="lazy" decoding="async" alt="AATC Cusco">
+                <img src="{{ asset('img/logos/marca_peru.webp') }}" width="600" height="300" loading="lazy" decoding="async" alt="Marca Perú">
+                <img src="{{ asset('img/logos/regenera2.webp') }}" width="350" height="210" loading="lazy" decoding="async" alt="Regenera Cusco Perú">
+                <img src="{{ asset('img/logos/tripadvisor.webp') }}" width="350" height="210" loading="lazy" decoding="async" alt="TripAdvisor">
+                <img src="{{ asset('img/logos/PeruRail.webp') }}" width="1024" height="496" loading="lazy" decoding="async" alt="PeruRail">
             </div>
         </div>
     </section>
