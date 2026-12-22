@@ -772,7 +772,7 @@
     }
 }
 
-// Píldoras de filtro rápido del Tarifario Maestro
+// Píldoras de filtro rápido del Tarifario
 .tm-filter-pill {
     display: inline-flex;
     align-items: center;
@@ -802,7 +802,7 @@
     }
 }
 
-// Modal del Tarifario Maestro (programas/partials/modal-tarifario-maestro): cabecera oscura en ambos temas.
+// Modal del Tarifario (programas/partials/modal-tarifario-maestro): cabecera oscura en ambos temas.
 // No usa .bg-dark porque en tema oscuro --bs-dark se redefine casi blanco y el título blanco desaparecía.
 .tm-modal {
     .modal-content { background: var(--ae-surface); color: var(--ae-ink); }

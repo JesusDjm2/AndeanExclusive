@@ -9,4 +9,13 @@ namespace App\Models;
 class Hotel extends Proveedor
 {
     protected $table = 'proveedors';
+
+    protected static function booted(): void
+    {
+        static::creating(function (Hotel $hotel) {
+            if (! $hotel->categoria_id) {
+                $hotel->categoria_id = Categoria::firstOrCreate(['nombre' => 'Hoteles'])->id;
+            }
+        });
+    }
 }

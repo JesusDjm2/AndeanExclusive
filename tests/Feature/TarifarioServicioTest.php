@@ -58,7 +58,8 @@ class TarifarioServicioTest extends TestCase
         $this->actingAs($user)
             ->get(route('tarifario-maestro.index'))
             ->assertOk()
-            ->assertSee('Tarifario Maestro de Servicios')
+            ->assertSee('Tarifario')
+            ->assertDontSee('Maestro')
             ->assertSee('BTG');
 
         // Filtrado por categoría tours muestra FDAWA y permite buscar HINARC
@@ -78,7 +79,183 @@ class TarifarioServicioTest extends TestCase
             ->get(route('tarifario-maestro.show', $tour))
             ->assertOk()
             ->assertSee('Valle Sagrado')
-            ->assertSee('Simulador Financiero');
+            ->assertSee('Simulador de cotización')
+            ->assertSee('no tiene tarifa de niño');
+
+        // Servicios por persona también muestran la tabla de 1 a 20 pax con adulto y niño.
+        $this->actingAs($user)
+            ->get(route('tarifario-maestro.show', TarifarioServicio::where('codigo', 'BTG')->firstOrFail()))
+            ->assertOk()
+            ->assertSee('Precio por pasajero de 1 a 20 pax')
+            ->assertSee('$21.21')
+            ->assertSee('Tarifa de niño');
+
+        // Un CHD igual al adulto (almuerzo) no es tarifa de niño.
+        $chuncho = TarifarioServicio::where('codigo', 'ALM-CHUNCHO')->firstOrFail();
+        $this->assertFalse($chuncho->tieneTarifaNino());
+        $this->actingAs($user)
+            ->get(route('tarifario-maestro.show', $chuncho))
+            ->assertOk()
+            ->assertSee('Precio por pasajero de 1 a 20 pax')
+            ->assertSee('no tiene tarifa de niño')
+            ->assertDontSee('fa-child me-1"></i>Tarifa de niño', false);
+
+        // Un tour con hoja de niños muestra sus columnas y el filtro de tarifa de niño lo incluye (Valle no).
+        $this->actingAs($user)
+            ->get(route('tarifario-maestro.show', TarifarioServicio::where('codigo', 'HINARC')->firstOrFail()))
+            ->assertOk()
+            ->assertSee('Tarifa de niño')
+            ->assertSee('$143.69');
+
+        $this->actingAs($user)
+            ->get(route('tarifario-maestro.index', ['cat' => 'tour', 'ninos' => 1]))
+            ->assertOk()
+            ->assertSee('HINARC')
+            ->assertSee('FMAPI')
+            ->assertDontSee('FDCHIM');
+    }
+
+    public function test_tours_con_hoja_de_ninos_cotizan_al_nino_con_su_escala(): void
+    {
+        $this->seed(\Database\Seeders\TarifarioAracari2027Seeder::class);
+
+        $tour = TarifarioServicio::where('codigo', 'HINARC')->firstOrFail();
+        $this->assertTrue($tour->tieneTarifaNino());
+
+        // Grupo de 4 (2 adultos + 2 niños): hojas XP y XP NIÑOS, columna 4 pax.
+        $this->assertSame(['adulto' => 59.56, 'nino' => 50.47], $tour->costosPorTipo(2, 2));
+        $this->assertEquals(round((2 * 59.56 + 2 * 50.47) / 4, 2), $tour->costoPorPax(2, 2));
+        $this->assertSame(['adulto' => 75.81, 'nino' => 66.72], $tour->costosPorTipo(2, 2, true));
+        // Sin niños, todo sigue igual.
+        $this->assertEquals(59.56, $tour->costoPorPax(4, 0));
+
+        // Valle Sagrado no tiene hoja de niños: el niño paga como adulto.
+        $valle = TarifarioServicio::where('codigo', 'FDAWA')->firstOrFail();
+        $this->assertFalse($valle->tieneTarifaNino());
+        $this->assertEquals($valle->costoPorPax(4, 0), $valle->costoPorPax(2, 2));
+
+        // Machu Picchu: hoja MAPI NIÑOS.
+        $mapi = TarifarioServicio::where('codigo', 'FMAPI')->firstOrFail();
+        $porTipo = $mapi->costosPorTipo(1, 1);
+        $this->assertLessThan($porTipo['adulto'], $porTipo['nino']);
+
+        // El buscador del modal devuelve ambos costos.
+        $item = collect($this->actingAs($this->usuario('operaciones'))
+            ->getJson(route('tarifario-maestro.buscar', ['q' => 'HINARC', 'adultos' => 2, 'ninos' => 2]))
+            ->assertOk()->json('items'))->firstWhere('codigo', 'HINARC');
+        $this->assertTrue($item['tiene_nino']);
+        $this->assertEquals(59.56, $item['costo_adulto']);
+        $this->assertEquals(50.47, $item['costo_nino']);
+        $this->assertEquals($tour->costoPorPax(2, 2), $item['costo_pax']);
+    }
+
+    public function test_desglose_con_ninos_suma_la_tarifa_ponderada(): void
+    {
+        $this->seed(\Database\Seeders\TarifarioAracari2027Seeder::class);
+        $tour = TarifarioServicio::where('codigo', 'HINARC')->firstOrFail();
+
+        $res = (new \App\Support\DesgloseTarifario($tour, 2, 2))->calcular();
+        $suma = collect($res['partes'])->where('incluido', true)->sum('costo');
+        $this->assertEqualsWithDelta($tour->costoPorPax(2, 2), $suma, 0.011);
+
+        // En feriado aparece el suplemento del guía y también cuadra.
+        $fer = (new \App\Support\DesgloseTarifario($tour, 4, 0, true))->calcular();
+        $this->assertEqualsWithDelta(75.81, collect($fer['partes'])->where('incluido', true)->sum('costo'), 0.011);
+        $normal = (new \App\Support\DesgloseTarifario($tour, 4, 0))->calcular();
+        $this->assertFalse(collect($normal['partes'])->contains(fn ($p) => str_contains($p['nombre'], 'Suplemento feriado')));
+    }
+
+    public function test_que_incluye_cada_servicio_con_partes_de_adulto_y_nino(): void
+    {
+        $this->seed(\Database\Seeders\TarifarioAracari2027Seeder::class);
+        $suma = fn (TarifarioServicio $s, string $sec, int $pax) => round(collect($s->partesParaVista())
+            ->where('adicional', false)->sum(fn ($p) => $p['valores'][$sec][$pax - 1] ?? 0), 2);
+
+        // Experiencias: las partes suman la tarifa de adulto y de niño (hoja XP NIÑOS) en todo tamaño de grupo.
+        foreach (['HINARC', 'FSOUTH', 'HFOOT'] as $codigo) {
+            $s = TarifarioServicio::where('codigo', $codigo)->firstOrFail();
+            foreach ([1, 4, 9, 20] as $pax) {
+                $this->assertEqualsWithDelta($s->calcularCosto($pax), $suma($s, 'normal', $pax), 0.031, "$codigo adulto $pax pax");
+                $this->assertEqualsWithDelta($s->calcularCosto($pax, false, 'nino'), $suma($s, 'nino', $pax), 0.031, "$codigo niño $pax pax");
+                $this->assertEqualsWithDelta($s->calcularCosto($pax, true, 'nino'), $suma($s, 'feriado_nino', $pax), 0.031, "$codigo niño feriado $pax pax");
+            }
+        }
+
+        // Machu Picchu ahora tiene su detalle (bus, entrada, guía…) con la entrada y el bus de niño.
+        $fmapi = TarifarioServicio::where('codigo', 'FMAPI')->firstOrFail();
+        $partes = collect($fmapi->partesParaVista())->keyBy('nombre');
+        $this->assertSame(24.0, $partes['Bus subida y bajada']['valores']['normal'][0]);
+        $this->assertSame(15.0, $partes['Bus subida y bajada']['valores']['nino'][0]);
+        $this->assertSame(26.06, $partes['Entrada a MP']['valores']['nino'][0]);
+        $this->assertEqualsWithDelta($fmapi->calcularCosto(2), $suma($fmapi, 'normal', 2), 0.031);
+        $this->assertEqualsWithDelta($fmapi->calcularCosto(2, true, 'nino'), $suma($fmapi, 'feriado_nino', 2), 0.031);
+        // Totales exactos de la hoja (antes estaban redondeados a 1 decimal).
+        $this->assertSame(140.85, $fmapi->calcularCosto(2));
+
+        // En el programa, las entradas van como "entrada" (antes quedaban con un tipo que el itinerario no tiene)
+        // y la mezcla adultos + niños suma la tarifa ponderada.
+        $res = (new \App\Support\DesgloseTarifario($fmapi, 2, 1))->calcular();
+        $this->assertContains('entrada', collect($res['partes'])->pluck('tipo')->all());
+        $this->assertNotContains('boleto', collect($res['partes'])->pluck('tipo')->all());
+        $this->assertEqualsWithDelta($fmapi->costoPorPax(2, 1), collect($res['partes'])->where('incluido', true)->sum('costo'), 0.011);
+
+        $this->actingAs($this->usuario('operaciones'))
+            ->get(route('tarifario-maestro.show', $fmapi))
+            ->assertOk()
+            ->assertSee('Qué incluye')
+            ->assertSee('Entrada a MP');
+    }
+
+    public function test_edicion_de_la_tabla_de_tarifas_con_columna_de_ninos(): void
+    {
+        $this->seed(\Database\Seeders\TarifarioAracari2027Seeder::class);
+        $user = $this->usuario('reservas');
+        $valle = TarifarioServicio::where('codigo', 'FDAWA')->firstOrFail();
+        $normal = $valle->escala('normal');
+        $feriado = $valle->escala('feriado');
+
+        $nino = array_map(fn ($v) => round($v - 10, 2), $normal);
+        $this->actingAs($user)
+            ->get(route('tarifario-maestro.edit', $valle))
+            ->assertOk()
+            ->assertSee('name="escala[nino][1]"', false);
+
+        $this->actingAs($user)
+            ->put(route('tarifario-maestro.update', $valle), [
+                'nombre' => $valle->nombre,
+                'categoria' => $valle->categoria,
+                'comision_pct' => 0,
+                'aplica_igv_comision' => '0',
+                'escala' => [
+                    'normal' => $normal,
+                    'nino' => $nino,
+                    'feriado' => $feriado,
+                    'feriado_nino' => array_fill(1, 20, ''),
+                ],
+            ])
+            ->assertRedirect(route('tarifario-maestro.show', $valle))
+            ->assertSessionHasNoErrors();
+
+        $valle->refresh();
+        $this->assertTrue($valle->tieneTarifaNino());
+        $this->assertEquals($nino['3'], $valle->calcularCosto(3, false, 'nino'));
+        $this->assertSame([], $valle->escala('feriado_nino'));
+        // Feriado sin escala de niño feriado: se cobra la de adulto feriado.
+        $this->assertEquals((float) $feriado['3'], $valle->calcularCosto(3, true, 'nino'));
+        $this->assertFalse($valle->aplica_igv_comision);
+
+        // Vaciar la columna de niño la quita; una tabla sin ningún precio no se acepta.
+        $this->actingAs($user)->put(route('tarifario-maestro.update', $valle), [
+            'nombre' => $valle->nombre, 'categoria' => $valle->categoria, 'comision_pct' => 0,
+            'escala' => ['nino' => array_fill(1, 20, '')],
+        ])->assertSessionHasNoErrors();
+        $this->assertFalse($valle->refresh()->tieneTarifaNino());
+        $this->assertEquals($normal, $valle->escala('normal'));
+
+        $this->actingAs($user)->put(route('tarifario-maestro.update', $valle), [
+            'nombre' => $valle->nombre, 'categoria' => $valle->categoria, 'comision_pct' => 0,
+            'escala' => array_fill_keys(['normal', 'nino', 'feriado', 'feriado_nino'], array_fill(1, 20, '')),
+        ])->assertSessionHasErrors('escala');
     }
 
     public function test_api_cotizar_y_buscar_retornan_json(): void
@@ -163,15 +340,16 @@ class TarifarioServicioTest extends TestCase
         $fdawa->assertJsonPath('total', 122.75);
         $lista = collect($fdawa->json('partes'));
         $this->assertEqualsWithDelta(122.75, $lista->where('incluido', true)->sum('costo'), 0.001);
-        $this->assertSame(['traslado', 'viatico', 'guia', 'alimentacion', 'componente', 'alimentacion', 'guia'], $lista->pluck('tipo')->all());
+        // Los tipos de la hoja se traducen a tipos del itinerario (snacks → comida; viático y bastones → otro).
+        $this->assertSame(['traslado', 'otro', 'guia', 'comida', 'otro', 'comida', 'guia'], $lista->pluck('tipo')->all());
         $this->assertSame([true, false, false, false, false, false, false], $lista->pluck('visible_cliente')->all());
 
-        // Machu Picchu: entrada y bus caben en la tarifa; lo que sobra es del guía y la suma da la tarifa exacta.
+        // Machu Picchu: partes de la hoja MAPI (bus, entrada, guía, viáticos, agua, bastones) que suman la tarifa exacta.
         $mapi = $partes('FMAPI');
         $mapi->assertJsonPath('adicionales', false);
         $lista = collect($mapi->json('partes'));
-        $this->assertSame(['MP-INC', 'BUS-CONSETTUR-RT'], $lista->pluck('codigo')->filter()->values()->all());
-        $this->assertEqualsWithDelta($mapi->json('total'), $lista->sum('costo'), 0.001);
+        $this->assertSame(['traslado', 'entrada', 'guia'], $lista->pluck('tipo')->take(3)->all());
+        $this->assertEqualsWithDelta($mapi->json('total'), $lista->where('incluido', true)->sum('costo'), 0.001);
 
         // Traslado aeropuerto (hoja TRFS): transporte, representante y agua suman la tarifa; la propina va aparte.
         $apthtl = $partes('APTHTL');
@@ -234,7 +412,7 @@ class TarifarioServicioTest extends TestCase
         $this->actingAs($user)
             ->get(route('tarifario-categorias.index'))
             ->assertOk()
-            ->assertSee('Categorías del Tarifario Maestro')
+            ->assertSee('Categorías del Tarifario')
             ->assertSee('Ceremonias Místicas');
 
         // 2. Crear nueva categoría

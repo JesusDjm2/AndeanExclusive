@@ -68,12 +68,13 @@
                         <div id="separadordjm2"></div>
                         <div class="textwidget">
                             <i class="fa fa-envelope"></i><a style="color: rgba(248, 248, 248, 0.5)"
-                                href="mailto:operaciones@andeanexclusive.com"> operaciones@andeanexclusive.com</a>
+                                href="mailto:operaciones@andeanexclusivetours.com"> operaciones@andeanexclusivetours.com</a>
+                            <br>
+                            <i class="fa fa-envelope"></i><a style="color: rgba(248, 248, 248, 0.5)"
+                                href="mailto:ventas@andeanexclusivetours.com"> ventas@andeanexclusivetours.com</a>
                             <br>
                             <i class="fa fa-mobile"></i> <a href='https://bit.ly/3kYXpXr' target="_blank"
                                 style="color: rgba(248, 248, 248, 0.5)"> +51 979 721 194</a>
-                            <br>
-                            <i class="fa fa-phone"></i> +51 084 242791
                             <br>
                             <i class="fa fa-map-marker"></i> Balconcillo Alto c-6 Cusco - Perú
                         </div>

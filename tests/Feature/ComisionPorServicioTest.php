@@ -7,7 +7,7 @@ use App\Models\TarifarioServicio;
 use Tests\TestCase;
 
 /**
- * Comisión por servicio: cada fila del itinerario guarda la comisión que trae el Tarifario Maestro (o queda vacía y usa
+ * Comisión por servicio: cada fila del itinerario guarda la comisión que trae el Tarifario (o queda vacía y usa
  * la del programa), para que la Hoja de Costeo calcule neto + comisión + IGV como la hoja de Aracari.
  */
 class ComisionPorServicioTest extends TestCase
@@ -62,7 +62,7 @@ class ComisionPorServicioTest extends TestCase
             TarifarioServicio::where('codigo', 'APTHTL')->value('id'), 'adultos' => 2,
         ]))->assertOk()->json('partes'));
 
-        // El Tarifario Maestro contiene costos netos de proveedor (0% comisión). La propina no comisiona.
+        // El Tarifario contiene costos netos de proveedor (0% comisión). La propina no comisiona.
         $this->assertSame([0.0, 0.0, 0.0, 0.0], $partes->pluck('comision_pct')->map(fn ($c) => (float) $c)->all());
         $this->assertSame([false, false, false, false], $partes->pluck('igv_comision')->all());
 

@@ -38,7 +38,7 @@ class TarifarioAjuste extends Model
     }
 
     /**
-     * Retorna el Tipo de Cambio oficial de referencia del Tarifario Maestro.
+     * Retorna el Tipo de Cambio oficial de referencia del Tarifario.
      */
     public static function tipoCambio(): float
     {

@@ -232,7 +232,7 @@ function llenarServicios(row, tarifas, proveedorId) {
 
     const aviso = !proveedorId ? 'Elige o busca en el catálogo…' : (tarifas.length ? 'Elige el servicio…' : 'Sin tarifas del proveedor');
     const opciones = [new Option(aviso, '')];
-    opciones.push(new Option('⚡ Del Tarifario Maestro 2027…', '__maestro'));
+    opciones.push(new Option('⚡ Del Tarifario 2027…', '__maestro'));
     orden.forEach((i) => {
         const t = tarifas[i];
         const detalle = t.unidad_detalle ? ` · ${t.unidad_detalle}` : '';
@@ -337,7 +337,7 @@ function initItinerarioServicios() {
 
     // Clics en el itinerario
     document.addEventListener('click', (evento) => {
-        // Abrir modal Tarifario Maestro
+        // Abrir modal Tarifario
         const btnMaestro = evento.target.closest('[data-svc-abrir-maestro]');
         if (btnMaestro) {
             const row = btnMaestro.closest('[data-svc-item]');
@@ -383,7 +383,7 @@ function initItinerarioServicios() {
     });
 }
 
-// ---- Integración con Modal de Tarifario Maestro Oficial 2027 ----
+// ---- Integración con Modal de Tarifario 2027 ----
 // Paso 1: elegir un servicio del catálogo. Paso 2: revisar y editar lo que incluye (guía, transporte, entradas,
 // almuerzo…); cada parte se agrega como una fila del día con su tipo y sin proveedor, para asignarlo al confirmar.
 // Lo editado en el paso 2 solo va a este programa: el catálogo no cambia.
@@ -786,8 +786,10 @@ function initModalTarifarioMaestro() {
                 } else {
                     detalleTarifa = `<span class="badge bg-light text-dark border">Adulto: $${item.precio_adulto.toFixed(2)}</span>`;
                 }
+            } else if (item.tipo_calculo === 'escala_pax' && item.tiene_nino && chd > 0) {
+                detalleTarifa = `<i class="fas fa-chart-line text-primary me-1"></i>Escala para ${total} pax · <span class="badge bg-warning-subtle text-dark border me-1">Adt: $${item.costo_adulto.toFixed(2)}</span><span class="badge bg-info-subtle text-info border">Chd: $${item.costo_nino.toFixed(2)}</span> · Tarifa ponderada`;
             } else if (item.tipo_calculo === 'escala_pax') {
-                detalleTarifa = `<i class="fas fa-chart-line text-primary me-1"></i>Escala para ${total} pax`;
+                detalleTarifa = `<i class="fas fa-chart-line text-primary me-1"></i>Escala para ${total} pax${item.tiene_nino ? ' · <i class="fas fa-child text-info ms-1" title="Tiene tarifa de niño"></i>' : ''}`;
             } else {
                 detalleTarifa = `<i class="fas fa-users text-secondary me-1"></i>Tarifa grupal`;
             }

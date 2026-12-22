@@ -7,7 +7,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Propone las partes de un servicio del Tarifario Maestro (guía, transporte, representante, entradas, almuerzo…)
+ * Propone las partes de un servicio del Tarifario (guía, transporte, representante, entradas, almuerzo…)
  * para agregarlas como filas separadas del itinerario y asignar después un proveedor a cada una.
  *
  * El catálogo solo trae el precio total. Reparto:
@@ -50,6 +50,15 @@ class DesgloseTarifario
         'propina' => 'otro',
         'componente' => 'otro',
         'otro' => 'otro',
+    ];
+
+    /** Tipo de fila del itinerario para cada tipo de parte de la hoja (los de la hoja no existen en Servicio::TIPOS). */
+    private const TIPO_DE_PARTE = [
+        'boleto' => 'entrada',
+        'alimentacion' => 'comida',
+        'viatico' => 'otro',
+        'componente' => 'otro',
+        'equipo' => 'otro',
     ];
 
     private Collection $catalogo;
@@ -212,7 +221,8 @@ class DesgloseTarifario
     /**
      * Partes definidas en la columna `desglose` del catálogo (p. ej. los traslados de la hoja TRFS). Cada una:
      *  - tipo, nombre;
-     *  - normal / feriado: costo por pasajero según cantidad de pasajeros ('1'..'20'); sin clave para N pax = no aplica
+     *  - normal / feriado / nino / feriado_nino: costo por pasajero según cantidad de pasajeros ('1'..'20'); las de
+     *    niño vienen de las hojas NIÑOS (si faltan, el niño paga como adulto); sin clave para N pax = no aplica
      *    (p. ej. el 2.º representante desde 9 pax); por encima de la última clave se usa la última;
      *  - codigo: toma el precio de otro servicio del catálogo (p. ej. PROP-MALETEROS);
      *  - adicional: se suma aparte de la tarifa (propinas, que no comisionan).
@@ -224,15 +234,20 @@ class DesgloseTarifario
         $partes = [];
 
         foreach ($definicion as $d) {
-            $tipo = $d['tipo'] ?? 'otro';
+            $tipo = self::TIPO_DE_PARTE[$d['tipo'] ?? 'otro'] ?? ($d['tipo'] ?? 'otro');
             $nombre = $partes === [] ? $this->servicio->nombre : ($d['nombre'] ?? 'Parte') . ' · ' . $this->nombreCorto();
 
-            if (isset($d['normal'])) {
-                $escala = ($this->feriado && isset($d['feriado'])) ? $d['feriado'] : $d['normal'];
-                $costo = self::valorEscala($escala, $pax);
-                if ($costo === null) {
+            if (isset($d['normal']) || isset($d['feriado'])) {
+                // Una parte con solo escala "feriado" (p. ej. el suplemento del guía) no existe en días normales.
+                // Con niños se pondera su escala (hoja NIÑOS); si la parte no tiene, paga como adulto.
+                $adulto = TarifarioServicio::valorEnEscala(TarifarioServicio::escalaDeParte($d, $this->feriado, false), $pax);
+                $nino = $this->ninos > 0 ? TarifarioServicio::valorEnEscala(TarifarioServicio::escalaDeParte($d, $this->feriado, true), $pax) : null;
+                if ($adulto === null && $nino === null) {
                     continue;
                 }
+                $costo = $this->ninos > 0
+                    ? round(($this->adultos * ($adulto ?? 0) + $this->ninos * ($nino ?? 0)) / $pax, 2)
+                    : $adulto;
                 $parte = $this->parte($tipo, $nombre, null, 'catalogo', $partes === [], $partes === [] ? $this->servicio->descripcion : null);
                 $parte['costo'] = $costo;
             } elseif (! empty($d['codigo'])) {
@@ -251,18 +266,39 @@ class DesgloseTarifario
             $partes[] = $parte;
         }
 
-        return $partes ?: [$this->entero()];
+        $porParte = collect($definicion)->contains(fn ($d) => isset($d['nino']) || isset($d['feriado_nino']));
+
+        return $partes ? ($porParte ? $partes : $this->conTarifaNino($partes)) : [$this->entero()];
     }
 
-    private static function valorEscala(array $escala, int $pax): ?float
+    /**
+     * Las partes de la hoja están en tarifa de adulto. Con niños la tarifa baja (en la hoja "NIÑOS" solo cambian las
+     * entradas), así que la diferencia ponderada se descuenta de la parte de entradas para que todo sume la tarifa.
+     */
+    private function conTarifaNino(array $partes): array
     {
-        $claves = array_map('intval', array_keys($escala));
-        if ($claves === [] || $pax < min($claves)) {
-            return null;
+        if ($this->ninos === 0 || ! $this->servicio->tieneTarifaNino()) {
+            return $partes;
         }
-        $clave = isset($escala[(string) $pax]) ? (string) $pax : (string) max($claves);
 
-        return round((float) $escala[$clave], 2);
+        $pax = $this->adultos + $this->ninos;
+        $delta = round($this->servicio->costoPorPax($this->adultos, $this->ninos, $this->feriado)
+            - $this->servicio->costoPorPax($pax, 0, $this->feriado), 2);
+        if ($delta == 0.0) {
+            return $partes;
+        }
+
+        $conPrecio = array_keys(array_filter($partes, fn ($p) => $p['costo'] !== null && ($p['incluido'] ?? true)));
+        $entradas = array_values(array_filter($conPrecio, fn ($i) => in_array($partes[$i]['tipo'], ['boleto', 'entrada'], true)));
+        $i = $entradas[0] ?? $conPrecio[0] ?? null;
+
+        if ($i !== null) {
+            $partes[$i]['costo'] = max(0, round($partes[$i]['costo'] + $delta, 2));
+            $partes[$i]['nota'] = trim(($partes[$i]['nota'] ?? '') . ' Incluye tarifa de niño para ' . $this->ninos
+                . ($this->ninos === 1 ? ' niño' : ' niños') . ' (promedio por pasajero).');
+        }
+
+        return $partes;
     }
 
     /** El servicio completo en una sola fila (entradas, almuerzos, ceremonias, componentes simples…). */

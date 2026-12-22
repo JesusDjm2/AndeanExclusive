@@ -1841,6 +1841,6 @@
     {{-- Modal rápido para registrar nuevo hotel y habitación sin salir del formulario --}}
     @include('programas.partials.modal-nuevo-hotel')
 
-    {{-- Modal para cotizar y aplicar servicios del Tarifario Maestro 2027 --}}
+    {{-- Modal para cotizar y aplicar servicios del Tarifario 2027 --}}
     @include('programas.partials.modal-tarifario-maestro')
 </div>

@@ -278,14 +278,14 @@ class Ayuda
             'notas' => ['El teléfono es el que aparece en la hoja del día y abre WhatsApp.'],
         ],
         'tarifario' => [
-            'grupo' => 'reservas', 'rutas' => ['tarifas.*'], 'permiso' => 'proveedores.gestionar', 'titulo' => 'Tarifario',
+            'grupo' => 'reservas', 'rutas' => ['tarifas.*'], 'permiso' => 'proveedores.gestionar', 'titulo' => 'Comparador de tarifas',
             'resumen' => 'Lo que cobra cada hotel y proveedor por temporada. El sistema lo propone al cotizar un hotel y al asignar un proveedor.',
             'pasos' => ['Pulsa «Nueva tarifa» y elige si es una habitación de hotel o un servicio de un proveedor.', 'Indica la temporada con sus fechas y el precio.', 'Crea una tarifa por cada temporada.'],
             'notas' => ['Al cotizar, el costo por noche se llena solo si hay tarifa vigente. Al asignar un proveedor, sus tarifas aparecen como botones.', 'Siempre puedes escribir otro precio: la tarifa es solo una sugerencia.'],
         ],
         'tarifario-maestro' => [
-            'grupo' => 'programas', 'rutas' => ['tarifario-maestro.*', 'tarifario-categorias.*'], 'permiso' => 'proveedores.gestionar', 'titulo' => 'Tarifario Maestro Oficial 2027',
-            'resumen' => 'Catálogo maestro de tours, traslados, boletos oficiales y experiencias escalonadas de 1 a 20 pasajeros con fórmula financiera de cotización.',
+            'grupo' => 'programas', 'rutas' => ['tarifario-maestro.*', 'tarifario-categorias.*'], 'permiso' => 'proveedores.gestionar', 'titulo' => 'Tarifario',
+            'resumen' => 'Catálogo de tours, traslados, boletos oficiales y experiencias escalonadas de 1 a 20 pasajeros con fórmula financiera de cotización.',
             'pasos' => [
                 'Consulta la lista de servicios por categoría o busca por código (ej. FDAWA, BTG, APTHTL).',
                 'Pulsa «Matriz» para ver la escala de 1 a 20 pasajeros, tarifas de adulto y niño, y el simulador en tiempo real.',
@@ -654,10 +654,10 @@ class Ayuda
         if ($request->routeIs('tarifas.*')) {
             return [
                 'es_compleja' => true,
-                'modulo' => 'Tarifario',
+                'modulo' => 'Comparador de tarifas',
                 'badge' => 'Costos Oficiales',
                 'icono' => 'fa-tags',
-                'titulo' => 'Tarifario Oficial por Temporadas',
+                'titulo' => 'Tarifas de proveedores por temporada',
                 'resumen' => 'Catálogo centralizado de tarifas negociadas con hoteles y proveedores (trenes, guías, entradas y alta gastronomía). Alimenta las sugerencias automáticas al cotizar.',
                 'acciones_clave' => [
                     ['icono' => 'fa-calendar-check', 'nombre' => 'Filtro de Vigencia', 'desc' => 'Consulta tarifas vigentes hoy, vencidas o el histórico general.'],

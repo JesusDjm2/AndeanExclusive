@@ -29,7 +29,7 @@ class ProgramaSeeder extends Seeder
 {
     /**
      * Llena el sistema con itinerarios, cotizaciones y reservas de lujo 100% integrados
-     * con el Tarifario Maestro oficial Aracari 2027 y marcas peruanas de alta gama.
+     * con el Tarifario oficial Aracari 2027 y marcas peruanas de alta gama.
      * Cubre todas las áreas del sistema:
      * - Comercial (Cotizaciones abiertas y nuevas con comisiones y márgenes)
      * - Reservas (Bandeja con servicios sin asignar, por reservar y solicitados)
@@ -88,7 +88,7 @@ class ProgramaSeeder extends Seeder
         $hoy = Carbon::today();
 
         // -------------------------------------------------------------
-        // Definición de programas de lujo basados en Tarifario Maestro
+        // Definición de programas de lujo basados en Tarifario
         // -------------------------------------------------------------
         $programasDef = [
             // 1. EN CURSO HOY (Día 3 de viaje - Experiencia Hiram Bingham & Machu Picchu) - 2 Pax
@@ -390,7 +390,7 @@ class ProgramaSeeder extends Seeder
                     'pais' => 'US',
                     'idioma' => 'en',
                     'origen' => 'agencia',
-                    'notas' => 'Cotización solicitada por agencia Virtuoso. Todos los servicios cotizados directamente con el Tarifario Maestro.',
+                    'notas' => 'Cotización solicitada por agencia Virtuoso. Todos los servicios cotizados directamente con el Tarifario.',
                 ],
                 'hoteles' => ['Belmond Hotel Monasterio', 'Tambo del Inka, a Luxury Collection Resort & Spa'],
                 'habitaciones' => [
@@ -938,14 +938,14 @@ class ProgramaSeeder extends Seeder
                 }
             }
 
-            // Servicios diarios basados en Tarifario Maestro
+            // Servicios diarios basados en Tarifario
             if (! empty($def['servicios']) && $inicio) {
                 $paxCount = max(1, count($def['paxes'] ?? []));
 
                 foreach ($def['servicios'] as $servData) {
                     $fechaServ = $inicio->copy()->addDays($servData['dia'])->toDateString();
 
-                    // Resolver servicio en Tarifario Maestro si tiene código
+                    // Resolver servicio en Tarifario si tiene código
                     $ts = null;
                     if (! empty($servData['codigo'])) {
                         $ts = $tarifarios->get($servData['codigo']);

@@ -561,7 +561,7 @@
             <td class="footer-cell" align="center">
                 <div class="footer-brand">Andean Exclusive Tours</div>
                 <div class="footer-contact-lines">
-                    operaciones@andeanexclusive.com · reservas@andeanexclusive.com<br>
+                    operaciones@andeanexclusivetours.com · ventas@andeanexclusivetours.com · reservas@andeanexclusive.com<br>
                     +51 979 721 194
                 </div>
                 <div class="footer-generated">

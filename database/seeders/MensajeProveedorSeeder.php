@@ -98,7 +98,7 @@ class MensajeProveedorSeeder extends Seeder
                 'tipo' => 'respuesta',
                 'para' => config('mail.reservas.address', 'reservas@andeanexclusive.com'),
                 'asunto' => "RE: Solicitud de Servicio: {$servicio->titulo} · Confirmado: {$servicio->confirmacion}",
-                'cuerpo' => "Estimada Gabriela / Equipo de Andean Exclusive,\n\nConfirmamos con éxito el servicio {$servicio->titulo} para la fecha solicitada.\n\n- N.º de confirmación oficial: {$servicio->confirmacion}\n- Tarifa pactada según tarifario maestro oficial.\n\nTodo se encuentra debidamente registrado en nuestro sistema operativo.\n\nCordialmente,\nÁrea de Operaciones & Reservas · {$prov->nombre}",
+                'cuerpo' => "Estimada Gabriela / Equipo de Andean Exclusive,\n\nConfirmamos con éxito el servicio {$servicio->titulo} para la fecha solicitada.\n\n- N.º de confirmación oficial: {$servicio->confirmacion}\n- Tarifa pactada según tarifario oficial.\n\nTodo se encuentra debidamente registrado en nuestro sistema operativo.\n\nCordialmente,\nÁrea de Operaciones & Reservas · {$prov->nombre}",
                 'con_orden' => false,
                 'resultado' => 'confirmado',
                 'error' => null,

@@ -203,7 +203,7 @@
     </div>
     <div class="page-footer">
         <table><tr>
-            <td>Andean Exclusive Tours · operaciones@andeanexclusive.com · +51 979 721 194 · {{ $t['issued'] }} {{ now()->format('d/m/Y') }}</td>
+            <td>Andean Exclusive Tours · operaciones@andeanexclusivetours.com · ventas@andeanexclusivetours.com · +51 979 721 194 · {{ $t['issued'] }} {{ now()->format('d/m/Y') }}</td>
             <td class="num">{{ $t['page'] }} </td>
         </tr></table>
     </div>

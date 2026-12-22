@@ -55,9 +55,9 @@
         <div>
             <h5 class="site-footer__title">{{ $t['contact'] }}</h5>
             <div class="site-footer__contact">
-                <a href="mailto:operaciones@andeanexclusive.com"><i class="fa fa-envelope" aria-hidden="true"></i>operaciones@andeanexclusive.com</a>
+                <a href="mailto:operaciones@andeanexclusivetours.com"><i class="fa fa-envelope" aria-hidden="true"></i>operaciones@andeanexclusivetours.com</a>
+                <a href="mailto:ventas@andeanexclusivetours.com"><i class="fa fa-envelope" aria-hidden="true"></i>ventas@andeanexclusivetours.com</a>
                 <a href="https://wa.me/51979721194" target="_blank" rel="noopener"><i class="fa fa-whatsapp" aria-hidden="true"></i>+51 979 721 194</a>
-                <span><i class="fa fa-phone" aria-hidden="true"></i>+51 084 242791</span>
                 <span><i class="fa fa-map-marker" aria-hidden="true"></i>Balconcillo Alto c-6 Cusco - Perú</span>
             </div>
         </div>
@@ -65,7 +65,7 @@
             <h5 class="site-footer__title">{{ $t['touch'] }}</h5>
             <p class="site-footer__hint">{{ $t['cta'] }}</p>
             <div class="site-footer__cta">
-                <a href="mailto:operaciones@andeanexclusive.com" class="btn-brand btn-brand--primary btn-brand--sm" data-contact-open>{{ $t['contact'] }}</a>
+                <a href="mailto:operaciones@andeanexclusivetours.com" class="btn-brand btn-brand--primary btn-brand--sm" data-contact-open>{{ $t['contact'] }}</a>
             </div>
         </div>
     </div>

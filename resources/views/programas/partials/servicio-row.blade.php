@@ -46,7 +46,7 @@
             @if ($err('hora'))<div class="invalid-feedback">{{ $err('hora') }}</div>@endif
         </div>
 
-        {{-- Servicio: se cotiza desde el Tarifario Maestro 2027, se escribe libremente o se toma de un proveedor --}}
+        {{-- Servicio: se cotiza desde el Tarifario 2027, se escribe libremente o se toma de un proveedor --}}
         @php
             $titulo = $v('titulo');
             $libre = $err('titulo') || filled($titulo) || blank($v('proveedor_id'));
@@ -66,14 +66,14 @@
                 @else
                     <option value="">{{ blank($v('proveedor_id')) ? 'Escribe o elige del catálogo…' : 'Elige el servicio…' }}</option>
                 @endif
-                <option value="__maestro">⚡ Del Tarifario Maestro 2027…</option>
+                <option value="__maestro">⚡ Del Tarifario 2027…</option>
                 <option value="__otro">Otro servicio (escribir)…</option>
             </select>
             <div class="input-group input-group-sm" data-svc-titulo-libre @unless ($libre) hidden @endunless>
                 <input id="svc-{{ $i }}-titulo" type="text" name="{{ $name('titulo') }}" value="{{ $titulo }}" maxlength="255"
                     class="form-control {{ $err('titulo') ? 'is-invalid' : '' }}" placeholder="Nombre o busca en catálogo…" data-svc-titulo>
                 <button type="button" class="btn btn-outline-primary fw-semibold px-2" data-svc-abrir-maestro
-                    title="Cotizar desde Tarifario Maestro Oficial 2027" aria-label="Tarifario Maestro 2027">
+                    title="Cotizar desde Tarifario 2027" aria-label="Tarifario 2027">
                     <i class="fas fa-calculator text-primary me-1" aria-hidden="true"></i>Catálogo
                 </button>
                 <button type="button" class="btn btn-outline-secondary" data-svc-volver-lista hidden
@@ -110,7 +110,7 @@
         <div class="svc-row__actions">
             @unless ($esEstadia)
                 <button type="button" class="btn btn-sm btn-outline-primary" data-svc-abrir-maestro
-                    title="Cotizar desde Tarifario Maestro 2027" aria-label="Tarifario Maestro 2027">
+                    title="Cotizar desde Tarifario 2027" aria-label="Tarifario 2027">
                     <i class="fas fa-calculator" aria-hidden="true"></i>
                 </button>
                 <button type="button" class="btn btn-sm {{ $esCeroCliente ? 'btn-info text-white is-active' : 'btn-outline-info' }}" data-svc-toggle-cliente-pax

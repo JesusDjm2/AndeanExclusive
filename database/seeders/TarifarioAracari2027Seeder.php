@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 class TarifarioAracari2027Seeder extends Seeder
 {
     /**
-     * Carga el Catálogo Completo del Tarifario Maestro Oficial Aracari 2027.
+     * Carga el Catálogo Completo del Tarifario Oficial Aracari 2027.
      * Incluye todas las pestañas oficiales:
      * - Boletos y Entradas Oficiales (BTG, BTP, Iglesias, Templos, Sitios Arqueológicos)
      * - Viáticos y Propinas de Operaciones
@@ -6526,5 +6526,8 @@ class TarifarioAracari2027Seeder extends Seeder
         foreach ($servicios as $s) {
             TarifarioServicio::create($s);
         }
+
+        // Detalle por partes con tarifa de niño (hojas XP NIÑOS y MAPI NIÑOS).
+        $this->call(DesgloseNinosAracari2027Seeder::class);
     }
 }

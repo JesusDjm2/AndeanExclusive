@@ -27,6 +27,14 @@ class TarifarioServicio extends Model
         'por_grupo'   => 'Fijo por grupo (se prorratea entre pasajeros)',
     ];
 
+    /** Secciones de una escala de 1 a 20 pax, en el orden en que se muestran y editan. */
+    public const SECCIONES_ESCALA = [
+        'normal'       => 'Adulto',
+        'nino'         => 'Niño',
+        'feriado'      => 'Adulto · feriado',
+        'feriado_nino' => 'Niño · feriado',
+    ];
+
     protected $fillable = [
         'codigo',
         'categoria',
@@ -93,17 +101,7 @@ class TarifarioServicio extends Model
             return (float) ($this->precio_adulto ?? 0.0);
         }
 
-        if ($tipoPax === 'nino') {
-            if ($esFeriado && isset($tabla['feriado_nino'])) {
-                $seccion = $tabla['feriado_nino'];
-            } elseif (isset($tabla['nino'])) {
-                $seccion = $tabla['nino'];
-            } else {
-                $seccion = ($esFeriado && isset($tabla['feriado'])) ? $tabla['feriado'] : ($tabla['normal'] ?? $tabla);
-            }
-        } else {
-            $seccion = ($esFeriado && isset($tabla['feriado'])) ? $tabla['feriado'] : ($tabla['normal'] ?? $tabla);
-        }
+        $seccion = self::seccionParaCotizar($tabla, $esFeriado, $tipoPax === 'nino');
 
         $paxKey = (string) min(20, $pax);
 
@@ -130,13 +128,163 @@ class TarifarioServicio extends Model
         $ninos = max(0, $ninos);
         $pax = $adultos + $ninos;
 
-        if ($this->tipo_calculo === 'por_persona' && $this->precio_nino > 0) {
-            $total = ($adultos * (float) ($this->precio_adulto ?? 0)) + ($ninos * (float) $this->precio_nino);
+        if ($ninos > 0 && $this->tieneTarifaNino()) {
+            ['adulto' => $adulto, 'nino' => $nino] = $this->costosPorTipo($adultos, $ninos, $esFeriado);
 
-            return round($total / $pax, 2);
+            return round((($adultos * $adulto) + ($ninos * $nino)) / $pax, 2);
         }
 
         return round($this->calcularCosto($pax, $esFeriado), 2);
+    }
+
+    /**
+     * Costo neto de un adulto y de un niño dentro de un grupo de adultos + niños. En las escalas el tamaño del grupo
+     * (transporte y guía repartidos) es el total de pasajeros; lo que cambia para el niño es su fila de la hoja "NIÑOS".
+     *
+     * @return array{adulto: float, nino: float}
+     */
+    public function costosPorTipo(int $adultos, int $ninos = 0, bool $esFeriado = false): array
+    {
+        $pax = max(1, $adultos) + max(0, $ninos);
+        $adulto = $this->calcularCosto($pax, $esFeriado, 'adulto');
+
+        return [
+            'adulto' => round($adulto, 2),
+            'nino' => round($this->tieneTarifaNino() ? $this->calcularCosto($pax, $esFeriado, 'nino') : $adulto, 2),
+        ];
+    }
+
+    /**
+     * Tiene un precio distinto para niños: tarifa CHD diferente a la de adulto en los fijos por persona, o escala
+     * "niño" en los escalonados. Un CHD igual al adulto (p. ej. almuerzos) no cuenta como tarifa de niño.
+     */
+    public function tieneTarifaNino(): bool
+    {
+        if ($this->tipo_calculo === 'por_persona') {
+            return (float) $this->precio_nino > 0 && abs((float) $this->precio_nino - (float) $this->precio_adulto) >= 0.005;
+        }
+
+        if ($this->tipo_calculo === 'escala_pax') {
+            $tabla = $this->precios_escalonados;
+
+            return is_array($tabla) && (! empty($tabla['nino']) || ! empty($tabla['feriado_nino']));
+        }
+
+        return false;
+    }
+
+    /** Escala guardada de una sección (normal, feriado, nino, feriado_nino), sin aplicar respaldos. */
+    public function escala(string $seccion): array
+    {
+        $tabla = $this->precios_escalonados;
+
+        return is_array($tabla) && is_array($tabla[$seccion] ?? null) ? $tabla[$seccion] : [];
+    }
+
+    /**
+     * Escala de una parte del desglose (transporte, guía, entradas…) según feriado y tipo de pasajero. Una parte sin
+     * la escala pedida usa la de adulto; una que solo tiene "feriado" (suplemento del guía) no existe en días normales.
+     */
+    public static function escalaDeParte(array $parte, bool $feriado, bool $nino): ?array
+    {
+        $e = fn (string $k) => is_array($parte[$k] ?? null) ? $parte[$k] : null;
+
+        return match (true) {
+            $nino && $feriado => $e('feriado_nino') ?? $e('feriado') ?? $e('nino') ?? $e('normal'),
+            $nino => $e('nino') ?? $e('normal'),
+            $feriado => $e('feriado') ?? $e('normal'),
+            default => $e('normal'),
+        };
+    }
+
+    /** Valor de una escala para N pax: null si la parte no aplica a ese tamaño de grupo; sobre la última, la última. */
+    public static function valorEnEscala(?array $escala, int $pax): ?float
+    {
+        if (! $escala) {
+            return null;
+        }
+        $claves = array_map('intval', array_keys($escala));
+        if ($pax < min($claves)) {
+            return null;
+        }
+        $clave = isset($escala[(string) $pax]) ? (string) $pax : (string) max(array_filter($claves, fn ($k) => $k <= $pax));
+
+        return round((float) $escala[$clave], 2);
+    }
+
+    /**
+     * Partes del servicio con su costo por pasajero de 1 a 20 pax para adulto, niño, feriado y niño feriado,
+     * para mostrar "qué incluye". Las partes que toman el precio de otro código (p. ej. propinas) lo calculan con él.
+     *
+     * @return list<array{tipo: string, nombre: string, adicional: bool, valores: array<string, list<?float>>}>
+     */
+    public function partesParaVista(): array
+    {
+        if (! is_array($this->desglose) || $this->desglose === []) {
+            return [];
+        }
+
+        $codigos = collect($this->desglose)->pluck('codigo')->filter()->unique();
+        $catalogo = $codigos->isEmpty() ? collect() : self::query()->whereIn('codigo', $codigos)->get()->keyBy('codigo');
+        $secciones = ['normal' => [false, false], 'nino' => [false, true], 'feriado' => [true, false], 'feriado_nino' => [true, true]];
+        $partes = [];
+
+        foreach ($this->desglose as $d) {
+            $valores = [];
+            foreach ($secciones as $sec => [$feriado, $nino]) {
+                $fila = [];
+                for ($p = 1; $p <= 20; $p++) {
+                    if (! empty($d['codigo'])) {
+                        $item = $catalogo->get($d['codigo']);
+                        $fila[] = $item ? round($item->calcularCosto($p, $feriado, $nino ? 'nino' : 'adulto') * (int) ($d['cantidad'] ?? 1), 2) : null;
+                    } else {
+                        $fila[] = self::valorEnEscala(self::escalaDeParte($d, $feriado, $nino), $p);
+                    }
+                }
+                $valores[$sec] = $fila;
+            }
+
+            $partes[] = [
+                'tipo' => (string) ($d['tipo'] ?? 'otro'),
+                'nombre' => (string) ($d['nombre'] ?? 'Parte'),
+                'adicional' => ! empty($d['adicional']),
+                'valores' => $valores,
+            ];
+        }
+
+        return $partes;
+    }
+
+    /** Precio de venta (neto + comisión + IGV de la comisión) a partir de un costo neto. */
+    public function venta(float $costoNeto): float
+    {
+        $comision = $costoNeto * ((float) ($this->comision_pct ?? 0) / 100);
+        $igv = $this->aplica_igv_comision ? $comision * 0.18 : 0.0;
+
+        return round($costoNeto + $comision + $igv, 2);
+    }
+
+    /**
+     * Sección de la escala que se usa al cotizar. Si falta la del niño se cobra como adulto, y en feriado sin
+     * escala "niño feriado" se usa la de adulto feriado: nunca se cotiza por debajo de lo que pide la hoja.
+     */
+    private static function seccionParaCotizar(array $tabla, bool $feriado, bool $nino): array
+    {
+        $orden = match (true) {
+            $nino && $feriado => ['feriado_nino', 'feriado', 'nino', 'normal'],
+            $nino => ['nino', 'normal'],
+            $feriado => ['feriado', 'normal'],
+            default => ['normal'],
+        };
+
+        foreach ($orden as $clave) {
+            if (! empty($tabla[$clave]) && is_array($tabla[$clave])) {
+                return $tabla[$clave];
+            }
+        }
+
+        // Escalas antiguas sin secciones: la tabla es directamente {'1': costo, '2': …}.
+        return array_intersect_key($tabla, self::SECCIONES_ESCALA) ? [] : $tabla;
     }
 
     /**

@@ -26,6 +26,11 @@ class Habitacion extends Model
         return $this->belongsTo(Proveedor::class, 'proveedor_id');
     }
 
+    public function setHotelIdAttribute($value): void
+    {
+        $this->attributes['proveedor_id'] = $value;
+    }
+
     public function getHotelIdAttribute()
     {
         return $this->proveedor_id;

@@ -1,5 +1,5 @@
 {{--
-    Modal para consultar y aplicar servicios del Tarifario Maestro 2027 (Aracari)
+    Modal para consultar y aplicar servicios del Tarifario 2027 (Aracari)
     en cualquier fila del itinerario en el formulario de programas.
 --}}
 <div class="modal fade tm-modal" id="modalTarifarioMaestro" tabindex="-1" aria-labelledby="modalTarifarioMaestroLabel" aria-hidden="true" data-modal-tarifario-maestro>
@@ -12,7 +12,7 @@
                     </div>
                     <div>
                         <h5 class="modal-title tm-modal__title fs-6 fw-bold mb-0" id="modalTarifarioMaestroLabel">
-                            Tarifario Maestro Oficial 2027 · Andean Aracari
+                            Tarifario 2027 · Andean Aracari
                         </h5>
                         <small class="tm-modal__subtitle" style="font-size: 0.75rem;">
                             Tours, traslados, boletos oficiales y experiencias con escala 1 a 20 pasajeros.
@@ -105,7 +105,7 @@
                 <div class="tm-modal__resultados bg-white rounded-3 shadow-sm border p-0">
                     <div id="maestro-loading" class="p-4 text-center text-muted" hidden>
                         <i class="fas fa-circle-notch fa-spin fa-2x text-primary mb-2"></i>
-                        <p class="small mb-0">Cargando catálogo maestro...</p>
+                        <p class="small mb-0">Cargando catálogo...</p>
                     </div>
 
                     <div id="maestro-empty" class="p-4 text-center text-muted" hidden>

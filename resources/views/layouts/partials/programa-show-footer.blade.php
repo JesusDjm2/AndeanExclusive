@@ -14,9 +14,14 @@
         </div>
 
         <div class="itin-footer__contact">
-            <a href="mailto:operaciones@andeanexclusive.com" class="itin-footer__link" title="{{ $isEn ? 'Send us an email' : 'Envíanos un correo' }}">
+            <a href="mailto:operaciones@andeanexclusivetours.com" class="itin-footer__link" title="{{ $isEn ? 'Send us an email' : 'Envíanos un correo' }}">
                 <i class="fa fa-envelope-o" aria-hidden="true"></i>
-                <span>operaciones@andeanexclusive.com</span>
+                <span>operaciones@andeanexclusivetours.com</span>
+            </a>
+            <span class="itin-footer__dot" aria-hidden="true">·</span>
+            <a href="mailto:ventas@andeanexclusivetours.com" class="itin-footer__link" title="{{ $isEn ? 'Send us an email' : 'Envíanos un correo' }}">
+                <i class="fa fa-envelope-o" aria-hidden="true"></i>
+                <span>ventas@andeanexclusivetours.com</span>
             </a>
             <span class="itin-footer__dot" aria-hidden="true">·</span>
             <a href="https://wa.me/51979721194" target="_blank" rel="noopener noreferrer" class="itin-footer__link itin-footer__link--wa" title="WhatsApp">

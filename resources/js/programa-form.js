@@ -281,7 +281,7 @@ function initItinerario(root) {
         }
     });
 
-    // El Tarifario Maestro agrega las partes de un servicio (guía, transporte, entradas…) como filas seguidas del mismo día.
+    // El Tarifario agrega las partes de un servicio (guía, transporte, entradas…) como filas seguidas del mismo día.
     section.addEventListener('svc:crear-despues', (event) => {
         const ref = event.target.closest('[data-svc-item]');
         if (!ref) return;

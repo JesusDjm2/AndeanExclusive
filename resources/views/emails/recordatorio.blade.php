@@ -74,7 +74,7 @@
                     </tr>
                     <tr>
                         <td style="padding:16px 32px;background:#f2fbfa;font-family:system-ui,-apple-system,sans-serif;font-size:12px;color:#666666;text-align:center;">
-                            operaciones@andeanexclusive.com · +51 979 721 194 · Cusco, Perú
+                            operaciones@andeanexclusivetours.com · ventas@andeanexclusivetours.com · +51 979 721 194 · Cusco, Perú
                         </td>
                     </tr>
                 </table>

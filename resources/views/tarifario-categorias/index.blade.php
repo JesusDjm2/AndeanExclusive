@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('titulo', 'Gestor de Categorías · Tarifario Maestro')
+@section('titulo', 'Gestor de Categorías · Tarifario')
 
 @section('contenido')
 <div class="container-fluid px-3 px-md-4 py-3" style="max-width: 1100px;">
@@ -8,7 +8,7 @@
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb small">
             <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none">Inicio</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('tarifario-maestro.index') }}" class="text-decoration-none">Tarifario Maestro</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('tarifario-maestro.index') }}" class="text-decoration-none">Tarifario</a></li>
             <li class="breadcrumb-item active" aria-current="page">Gestión de Categorías</li>
         </ol>
     </nav>
@@ -19,7 +19,7 @@
             <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fw-semibold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.72rem;">
                 <i class="fas fa-tags me-1"></i> Clasificación y Filtros
             </span>
-            <h1 class="h3 fw-bold text-dark mb-1 mt-1">Categorías del Tarifario Maestro</h1>
+            <h1 class="h3 fw-bold text-dark mb-1 mt-1">Categorías del Tarifario</h1>
             <p class="text-muted small mb-0">
                 Administra las pestañas, etiquetas y filtros con los que se organizan los servicios y experiencias del catálogo oficial.
             </p>
@@ -219,7 +219,7 @@
                 @csrf
                 <div class="modal-header bg-light border-bottom">
                     <h6 class="modal-title fw-bold text-dark" id="modalCrearCategoriaLabel">
-                        <i class="fas fa-plus-circle text-primary me-2"></i>Nueva Categoría del Tarifario Maestro
+                        <i class="fas fa-plus-circle text-primary me-2"></i>Nueva Categoría del Tarifario
                     </h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>

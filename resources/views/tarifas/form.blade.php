@@ -12,7 +12,7 @@
 
 @section('contenido')
     <div class="ae-admin-page-header">
-        <a href="{{ $urlVolver }}" class="pf-header__back"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ ($retorno === 'proveedor' && $tarifa->proveedor_id) ? 'Volver al proveedor' : 'Tarifario' }}</a>
+        <a href="{{ $urlVolver }}" class="pf-header__back"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ ($retorno === 'proveedor' && $tarifa->proveedor_id) ? 'Volver al proveedor' : 'Comparador de tarifas' }}</a>
         <h1 class="ae-admin-page-title"><i class="fas fa-fw fa-tags"></i> {{ $tarifa->exists ? 'Editar tarifa' : 'Nueva tarifa' }}</h1>
     </div>
 

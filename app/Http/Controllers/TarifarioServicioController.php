@@ -36,6 +36,11 @@ class TarifarioServicioController extends Controller
             $query->where('categoria', $cat);
         }
 
+        $soloNinos = $request->boolean('ninos');
+        if ($soloNinos) {
+            $query->where(fn ($w) => $this->conTarifaNino($w));
+        }
+
         $servicios = $query->orderBy('categoria')
                            ->orderBy('codigo')
                            ->paginate(25)
@@ -50,12 +55,22 @@ class TarifarioServicioController extends Controller
             'boletos'      => TarifarioServicio::where('categoria', 'boleto')->count(),
             'alimentacion' => TarifarioServicio::where('categoria', 'alimentacion')->count(),
             'componentes'  => TarifarioServicio::where('categoria', 'componente')->count(),
+            'con_ninos'    => TarifarioServicio::query()->activo()->where(fn ($w) => $this->conTarifaNino($w))->count(),
         ];
 
         $tipoCambio = TarifarioAjuste::tipoCambio();
         $categoriasLista = TarifarioCategoria::ordenadas();
 
-        return view('tarifario-maestro.index', compact('servicios', 'q', 'cat', 'stats', 'tipoCambio', 'categoriasLista', 'listaCategorias'));
+        return view('tarifario-maestro.index', compact('servicios', 'q', 'cat', 'soloNinos', 'stats', 'tipoCambio', 'categoriasLista', 'listaCategorias'));
+    }
+
+    /** Servicios con precio de niño: tarifa CHD fija o escala "niño" en la tabla de 1 a 20 pax. */
+    private function conTarifaNino($query)
+    {
+        return $query->where(fn ($w) => $w->where('tipo_calculo', 'por_persona')->where('precio_nino', '>', 0)
+                ->whereColumn('precio_nino', '<>', 'precio_adulto'))
+            ->orWhere(fn ($w) => $w->where('tipo_calculo', 'escala_pax')
+                ->where(fn ($e) => $e->whereNotNull('precios_escalonados->nino')->orWhereNotNull('precios_escalonados->feriado_nino')));
     }
 
     public function show(TarifarioServicio $tarifarioServicio): View
@@ -89,18 +104,77 @@ class TarifarioServicioController extends Controller
             'precio_nino'         => ['nullable', 'numeric', 'min:0'],
             'costo_grupo'         => ['nullable', 'numeric', 'min:0'],
             'notas'               => ['nullable', 'string'],
+            'escala'              => ['nullable', 'array'],
+            'escala.*'            => ['array'],
+            'escala.*.*'          => ['nullable', 'numeric', 'min:0', 'max:99999'],
+        ], [
+            'escala.*.*.numeric' => 'Cada tarifa de la tabla debe ser un número.',
+            'escala.*.*.min'     => 'Las tarifas de la tabla no pueden ser negativas.',
         ]);
 
-        $data['aplica_igv_comision'] = (bool) $request->input('aplica_igv_comision', true);
+        // El formulario siempre envía la casilla (hidden 0 + checkbox 1); si falta, se respeta el valor guardado.
+        $data['aplica_igv_comision'] = $request->has('aplica_igv_comision')
+            ? $request->boolean('aplica_igv_comision')
+            : (bool) $tarifarioServicio->aplica_igv_comision;
+        unset($data['escala']);
+
+        if ($tarifarioServicio->tipo_calculo === 'escala_pax' && is_array($request->input('escala'))) {
+            $tabla = $this->escalaDesdeFormulario($request->input('escala'), $tarifarioServicio->precios_escalonados ?? []);
+            if ($tabla === null) {
+                return back()->withInput()->withErrors(['escala' => 'La tabla de tarifas necesita al menos un precio.']);
+            }
+            $data['precios_escalonados'] = $tabla;
+        }
 
         $tarifarioServicio->update($data);
 
         return redirect()->route('tarifario-maestro.show', $tarifarioServicio)
-                         ->with('exito', "Servicio maestro [{$tarifarioServicio->codigo}] actualizado correctamente.");
+                         ->with('exito', "Servicio [{$tarifarioServicio->codigo}] actualizado correctamente.");
     }
 
     /**
-     * Actualiza el tipo de cambio oficial de referencia del Tarifario Maestro
+     * Arma la escala (secciones adulto, niño, feriado y niño feriado de 1 a 20 pax) desde la tabla del formulario.
+     * Una sección que llega vacía se quita (el niño vuelve a cobrarse como adulto); las que no llegan se conservan.
+     * Devuelve null si la escala queda sin ningún precio.
+     */
+    private function escalaDesdeFormulario(array $entrada, array $actual): ?array
+    {
+        $tabla = [];
+        foreach (array_keys(TarifarioServicio::SECCIONES_ESCALA) as $seccion) {
+            if (! array_key_exists($seccion, $entrada)) {
+                if (! empty($actual[$seccion])) {
+                    $tabla[$seccion] = $actual[$seccion];
+                }
+                continue;
+            }
+
+            $filas = [];
+            foreach ((array) $entrada[$seccion] as $pax => $valor) {
+                $pax = (int) $pax;
+                if ($valor === null || $valor === '' || $pax < 1 || $pax > 20) {
+                    continue;
+                }
+                $filas[(string) $pax] = round((float) $valor, 2);
+            }
+            ksort($filas, SORT_NUMERIC);
+
+            if ($filas !== []) {
+                $tabla[$seccion] = $filas;
+            }
+        }
+
+        // Otras claves que el formulario no maneja se conservan tal cual.
+        foreach ($actual as $clave => $valor) {
+            if (is_string($clave) && ! array_key_exists($clave, TarifarioServicio::SECCIONES_ESCALA) && ! ctype_digit($clave)) {
+                $tabla[$clave] = $valor;
+            }
+        }
+
+        return $tabla === [] ? null : $tabla;
+    }
+
+    /**
+     * Actualiza el tipo de cambio oficial de referencia del Tarifario
      * y opcionalmente recalcula los costos en USD de boletos oficiales expresados en Soles.
      */
     public function actualizarTipoCambio(Request $request): RedirectResponse
@@ -176,7 +250,7 @@ class TarifarioServicioController extends Controller
 
         if (! $servicio) {
             return response()->json([
-                'error' => 'Servicio maestro no encontrado.',
+                'error' => 'Servicio del tarifario no encontrado.',
             ], 404);
         }
 
@@ -222,6 +296,7 @@ class TarifarioServicioController extends Controller
 
         $items = $query->orderBy('id')->limit(250)->get()->map(function (TarifarioServicio $item) use ($pax, $adultos, $ninos, $feriado) {
             $costo = $item->costoPorPax($adultos, $ninos, $feriado);
+            $porTipo = $item->costosPorTipo($adultos, $ninos, $feriado);
 
             return [
                 'id'              => $item->id,
@@ -236,6 +311,9 @@ class TarifarioServicioController extends Controller
                 'comision_pct'    => (float) $item->comision_pct,
                 'precio_adulto'   => $item->precio_adulto ? (float) $item->precio_adulto : null,
                 'precio_nino'     => $item->precio_nino ? (float) $item->precio_nino : null,
+                'tiene_nino'      => $item->tieneTarifaNino(),
+                'costo_adulto'    => $porTipo['adulto'],
+                'costo_nino'      => $porTipo['nino'],
                 'adultos'         => $adultos,
                 'ninos'           => $ninos,
                 'total_pax'       => $pax,

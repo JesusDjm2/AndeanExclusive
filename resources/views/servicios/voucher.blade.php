@@ -114,7 +114,7 @@
     @endif
 
     <div class="foot">
-        Andean Exclusive Tours · operaciones@andeanexclusive.com · +51 979 721 194
+        Andean Exclusive Tours · operaciones@andeanexclusivetours.com · ventas@andeanexclusivetours.com · +51 979 721 194
         @if ($agente) · Contacto: {{ $agente->nombre }}{{ $agente->telefono ? ' (' . $agente->telefono . ')' : '' }}@endif
         <br>Por favor confirme la recepción de esta orden indicando el número de orden.
     </div>

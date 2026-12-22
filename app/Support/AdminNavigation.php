@@ -26,7 +26,7 @@ class AdminNavigation
             'items' => [
                 ['label' => 'Consultas', 'icon' => 'fa-inbox', 'route' => 'consultas.index', 'active' => ['consultas.*']],
                 ['label' => 'Programas', 'icon' => 'fa-suitcase-rolling', 'route' => 'programas.index', 'active' => ['programas.*']],
-                ['label' => 'Tarifario Maestro', 'icon' => 'fa-calculator', 'route' => 'tarifario-maestro.index', 'active' => ['tarifario-maestro.*']],
+                ['label' => 'Tarifario', 'icon' => 'fa-calculator', 'route' => 'tarifario-maestro.index', 'active' => ['tarifario-maestro.*']],
                 ['label' => 'Hoja de operaciones', 'icon' => 'fa-clipboard-check', 'route' => 'operaciones.index', 'active' => ['operaciones.*']],
             ],
         ],

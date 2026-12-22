@@ -28,7 +28,7 @@ return new class extends Migration
         }
 
         // 3. Migrar datos existentes de hotels -> proveedors y habitacions -> proveedor_id
-        if (Schema::hasTable('hotels')) {
+        if (Schema::hasTable('hotels') && DB::table('hotels')->exists()) {
             $categoriaHotelId = DB::table('categorias')->where('nombre', 'like', '%Hotel%')->value('id');
             if (! $categoriaHotelId) {
                 $categoriaHotelId = DB::table('categorias')->insertGetId([

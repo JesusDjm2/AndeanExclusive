@@ -22,6 +22,7 @@ use App\Models\Movimiento;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -117,17 +118,25 @@ class ProgramaController extends Controller
             }
         }
 
-        $monthCounts = collect();
+        // Todos los viajes del año de una vez: alimentan la línea de meses, el resumen y la agenda.
+        $delAnio = collect();
         if ($anioId) {
-            $raw = Programa::query()
+            $delAnio = Programa::query()
+                ->with(['paxs', 'agentes', 'anio', 'mes', 'cliente', 'pagos', 'servicios', 'habitacionesFechas', 'tareas'])
                 ->where('anio_id', $anioId)
                 ->whereNotNull('mes_id')
-                ->selectRaw('mes_id, COUNT(*) as c')
-                ->groupBy('mes_id')
-                ->pluck('c', 'mes_id');
-            foreach ($meses as $mes) {
-                $monthCounts[$mes->id] = (int) ($raw[$mes->id] ?? 0);
-            }
+                ->get()
+                // Agenda: por fecha de salida; los que aún no tienen fechas, al final de su mes.
+                ->sortBy(fn (Programa $p) => [$p->inicio ? Carbon::parse($p->inicio)->timestamp : PHP_INT_MAX, $p->nombre])
+                ->values();
+        }
+
+        $monthCounts = collect();
+        $monthEstados = collect();
+        foreach ($meses as $mes) {
+            $delMes = $delAnio->where('mes_id', $mes->id);
+            $monthCounts[$mes->id] = $delMes->count();
+            $monthEstados[$mes->id] = $delMes->countBy('estado')->all();
         }
 
         $mesId = $request->filled('mes_id') ? $request->integer('mes_id') : null;
@@ -136,15 +145,25 @@ class ProgramaController extends Controller
             $mesId = null;
         }
 
-        $programas = collect();
-        if ($anioId && $mesId) {
-            $programas = Programa::query()
-                ->with(['paxs', 'agentes', 'anio', 'mes', 'cliente', 'pagos', 'servicios', 'habitacionesFechas', 'tareas'])
-                ->where('anio_id', $anioId)
-                ->where('mes_id', $mesId)
-                ->orderBy('nombre')
-                ->get();
-        }
+        // Sin mes elegido se muestra la agenda de todo el año.
+        $programas = $mesId ? $delAnio->where('mes_id', $mesId)->values() : $delAnio;
+
+        $activos = $programas->where('estado', '!=', 'cancelado');
+        $cobranzas = $activos->where('estado', 'confirmado')->map(fn (Programa $p) => $p->cobranza());
+        $proxima = $activos->filter(fn (Programa $p) => $p->inicio && Carbon::parse($p->inicio)->startOfDay()->gte(Carbon::today()))
+            ->sortBy(fn (Programa $p) => Carbon::parse($p->inicio)->timestamp)
+            ->first();
+        $resumen = [
+            'viajes' => $programas->count(),
+            'confirmados' => $programas->where('estado', 'confirmado')->count(),
+            'cotizaciones' => $programas->where('estado', 'cotizacion')->count(),
+            'cancelados' => $programas->where('estado', 'cancelado')->count(),
+            'pax' => $activos->sum(fn (Programa $p) => $p->paxs->count() ?: (int) $p->cantidad_pax),
+            'facturado' => $cobranzas->sum('total'),
+            'cobrado' => $cobranzas->sum('pagado'),
+            'porCobrar' => $cobranzas->sum('saldo'),
+            'proxima' => $proxima,
+        ];
 
         $sinAsignarCount = Programa::query()
             ->where(function ($q) {
@@ -162,6 +181,8 @@ class ProgramaController extends Controller
             'anioId',
             'mesId',
             'monthCounts',
+            'monthEstados',
+            'resumen',
             'programas',
             'sinAsignarCount',
             'anioActivo',
