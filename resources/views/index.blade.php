@@ -68,23 +68,23 @@
         </div>
         @php
             $hotels = [
-                ['img' => 'img/hotels/belmond-nazarenas-2.jpg', 'place' => 'Cusco', 'name' => 'Belmond Hotel Nazarenas', 'desc' => 'A restored 16th-century convent turned all-suite sanctuary, steps from Cusco\'s Plaza de Armas.',
+                ['img' => 'img/hotels/belmond-nazarenas-2.webp', 'place' => 'Cusco', 'name' => 'Belmond Hotel Nazarenas', 'desc' => 'A restored 16th-century convent turned all-suite sanctuary, steps from Cusco\'s Plaza de Armas.',
                     'gallery' => ['img/hotels/belmond-nazarenas-2.jpg', 'img/hotels/belmond-nazarenas-3.jpg', 'img/hotels/belmond-nazarenas-1.jpg', 'img/hotels/belmond-nazarenas-4.jpg', 'img/hotels/belmond-nazarenas-5.jpg']],
-                ['img' => 'img/hotels/sol-y-luna-1.jpg', 'place' => 'Sacred Valley', 'name' => 'Sol & Luna Hotel', 'desc' => 'Thatched-roof casitas set among 25 acres of gardens in the heart of the Sacred Valley.',
+                ['img' => 'img/hotels/sol-y-luna-1.webp', 'place' => 'Sacred Valley', 'name' => 'Sol & Luna Hotel', 'desc' => 'Thatched-roof casitas set among 25 acres of gardens in the heart of the Sacred Valley.',
                     'gallery' => ['img/hotels/sol-y-luna-1.jpg', 'img/hotels/sol-y-luna-2.jpg', 'img/hotels/sol-y-luna-4.jpg', 'img/hotels/sol-y-luna-5.jpg', 'img/hotels/sol-y-luna-3.jpg']],
-                ['img' => 'img/hotels/sanctuary-lodge-1.jpg', 'place' => 'Machu Picchu', 'name' => 'Sanctuary Lodge Hotel', 'desc' => 'The only hotel at the entrance of Machu Picchu, with front-row access to the citadel at sunrise.',
+                ['img' => 'img/hotels/sanctuary-lodge-1.webp', 'place' => 'Machu Picchu', 'name' => 'Sanctuary Lodge Hotel', 'desc' => 'The only hotel at the entrance of Machu Picchu, with front-row access to the citadel at sunrise.',
                     'gallery' => ['img/hotels/sanctuary-lodge-1.jpg', 'img/hotels/sanctuary-lodge-2.jpg', 'img/hotels/sanctuary-lodge-3.jpg', 'img/hotels/sanctuary-lodge-4.jpg', 'img/hotels/sanctuary-lodge-5.jpg']],
-                ['img' => 'img/hotels/miraflores-park-5.jpg', 'place' => 'Lima', 'name' => 'Miraflores Park Hotel', 'desc' => 'An oceanfront tower overlooking Lima\'s Malecón, with panoramic city and Pacific views.',
+                ['img' => 'img/hotels/miraflores-park-5.webp', 'place' => 'Lima', 'name' => 'Miraflores Park Hotel', 'desc' => 'An oceanfront tower overlooking Lima\'s Malecón, with panoramic city and Pacific views.',
                     'gallery' => ['img/hotels/miraflores-park-5.jpg', 'img/hotels/miraflores-park-1.jpg', 'img/hotels/miraflores-park-2.jpg', 'img/hotels/miraflores-park-3.jpg', 'img/hotels/miraflores-park-4.jpg']],
-                ['img' => 'img/hotels/titilaka-1.jpg', 'place' => 'Puno', 'name' => 'Titilaka Hotel', 'desc' => 'An all-suite lodge on its own private peninsula on Lake Titicaca, the world\'s highest navigable lake.',
+                ['img' => 'img/hotels/titilaka-1.webp', 'place' => 'Puno', 'name' => 'Titilaka Hotel', 'desc' => 'An all-suite lodge on its own private peninsula on Lake Titicaca, the world\'s highest navigable lake.',
                     'gallery' => ['img/hotels/titilaka-1.jpg', 'img/hotels/titilaka-2.jpg', 'img/hotels/titilaka-3.jpg', 'img/hotels/titilaka-4.jpg']],
-                ['img' => 'img/hotels/reserva-amazonica-1.jpg', 'place' => 'Puerto Maldonado', 'name' => 'Reserva Amazonas Hotel', 'desc' => 'A carbon-neutral eco-lodge deep inside a private 17,000-hectare Amazon reserve.',
+                ['img' => 'img/hotels/reserva-amazonica-1.webp', 'place' => 'Puerto Maldonado', 'name' => 'Reserva Amazonas Hotel', 'desc' => 'A carbon-neutral eco-lodge deep inside a private 17,000-hectare Amazon reserve.',
                     'gallery' => ['img/hotels/reserva-amazonica-1.jpg', 'img/hotels/reserva-amazonica-2.jpg', 'img/hotels/reserva-amazonica-3.jpg', 'img/hotels/reserva-amazonica-4.jpg']],
-                ['img' => 'img/hotels/hotel-b-1.jpg', 'place' => 'Lima', 'name' => 'B Hotel', 'desc' => 'Lima\'s only Relais & Châteaux address, a Belle Époque mansion turned boutique art hotel in Barranco.',
+                ['img' => 'img/hotels/hotel-b-1.webp', 'place' => 'Lima', 'name' => 'B Hotel', 'desc' => 'Lima\'s only Relais & Châteaux address, a Belle Époque mansion turned boutique art hotel in Barranco.',
                     'gallery' => ['img/hotels/hotel-b-1.jpg', 'img/hotels/hotel-b-2.jpg', 'img/hotels/hotel-b-3.jpg', 'img/hotels/hotel-b-4.jpg', 'img/hotels/hotel-b-5.jpg']],
-                ['img' => 'img/hotels/casa-cartagena-1.jpg', 'place' => 'Cusco', 'name' => 'Casa Cartagena', 'desc' => 'A 16th-century mansion in Cusco\'s historic center, reimagined as a five-star boutique hotel and spa.',
+                ['img' => 'img/hotels/casa-cartagena-1.webp', 'place' => 'Cusco', 'name' => 'Casa Cartagena', 'desc' => 'A 16th-century mansion in Cusco\'s historic center, reimagined as a five-star boutique hotel and spa.',
                     'gallery' => ['img/hotels/casa-cartagena-1.jpg', 'img/hotels/casa-cartagena-2.jpg', 'img/hotels/casa-cartagena-3.jpg', 'img/hotels/casa-cartagena-4.jpg', 'img/hotels/casa-cartagena-5.jpg']],
-                ['img' => 'img/hotels/casona-inkaterra-1.jpg', 'place' => 'Sacred Valley', 'name' => 'Casona Inkaterra', 'desc' => 'A contemporary hacienda on 100 acres of the Sacred Valley, framed by the Andes.',
+                ['img' => 'img/hotels/casona-inkaterra-1.webp', 'place' => 'Sacred Valley', 'name' => 'Casona Inkaterra', 'desc' => 'A contemporary hacienda on 100 acres of the Sacred Valley, framed by the Andes.',
                     'gallery' => ['img/hotels/casona-inkaterra-1.jpg', 'img/hotels/casona-inkaterra-2.jpg', 'img/hotels/casona-inkaterra-3.jpg']],
             ];
         @endphp
