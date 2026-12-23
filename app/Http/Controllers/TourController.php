@@ -182,14 +182,10 @@ class TourController extends Controller
     public function destroy($id)
     {
         $tour = Tour::findOrFail($id);
-        if (Storage::exists($tour->imgThumb)) {
-            Storage::delete($tour->imgThumb);
-        }
-        if (Storage::exists($tour->imgFull)) {
-            Storage::delete($tour->imgFull);
-        }
-        if (Storage::exists($tour->mapa)) {
-            Storage::delete($tour->mapa);
+        foreach ([$tour->imgThumb, $tour->imgFull, $tour->mapa] as $ruta) {
+            if ($ruta && is_string($ruta) && ! str_contains($ruta, '<') && is_file(public_path($ruta))) {
+                @unlink(public_path($ruta));
+            }
         }
 
         $tour->categorias()->detach();

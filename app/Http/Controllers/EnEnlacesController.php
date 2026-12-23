@@ -66,6 +66,10 @@ class EnEnlacesController extends Controller
     public function blog()
     {
         $lastBlog = Enblog::latest('updated_at')->first();
+        if (! $lastBlog) {
+            return view('blog', ['lastBlog' => null, 'blogs' => collect()]);
+        }
+
         $blogs = Enblog::where('updated_at', '<', $lastBlog->updated_at)
             ->latest('updated_at')
             ->get();

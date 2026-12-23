@@ -68,23 +68,23 @@
         @php
             $hotels = [
                 ['img' => 'img/hotels/belmond-nazarenas-2.webp', 'place' => 'Cusco', 'name' => 'Belmond Hotel Nazarenas', 'desc' => 'Un convento colonial del siglo XVI convertido en un santuario de suites, a pasos de la Plaza de Armas de Cusco.',
-                    'gallery' => ['img/hotels/belmond-nazarenas-2.jpg', 'img/hotels/belmond-nazarenas-3.jpg', 'img/hotels/belmond-nazarenas-1.jpg', 'img/hotels/belmond-nazarenas-4.jpg', 'img/hotels/belmond-nazarenas-5.jpg']],
+                    'gallery' => ['img/hotels/belmond-nazarenas-2.webp', 'img/hotels/belmond-nazarenas-3.webp', 'img/hotels/belmond-nazarenas-1.webp', 'img/hotels/belmond-nazarenas-4.webp', 'img/hotels/belmond-nazarenas-5.webp']],
                 ['img' => 'img/hotels/sol-y-luna-1.webp', 'place' => 'Valle Sagrado', 'name' => 'Sol & Luna Hotel', 'desc' => 'Casitas de techo de paja rodeadas de jardines, en pleno corazón del Valle Sagrado.',
-                    'gallery' => ['img/hotels/sol-y-luna-1.jpg', 'img/hotels/sol-y-luna-2.jpg', 'img/hotels/sol-y-luna-4.jpg', 'img/hotels/sol-y-luna-5.jpg', 'img/hotels/sol-y-luna-3.jpg']],
+                    'gallery' => ['img/hotels/sol-y-luna-1.webp', 'img/hotels/sol-y-luna-2.webp', 'img/hotels/sol-y-luna-4.webp', 'img/hotels/sol-y-luna-5.webp', 'img/hotels/sol-y-luna-3.webp']],
                 ['img' => 'img/hotels/sanctuary-lodge-1.webp', 'place' => 'Machu Picchu', 'name' => 'Sanctuary Lodge Hotel', 'desc' => 'El único hotel a la entrada de Machu Picchu, con acceso privilegiado a la ciudadela al amanecer.',
-                    'gallery' => ['img/hotels/sanctuary-lodge-1.jpg', 'img/hotels/sanctuary-lodge-2.jpg', 'img/hotels/sanctuary-lodge-3.jpg', 'img/hotels/sanctuary-lodge-4.jpg', 'img/hotels/sanctuary-lodge-5.jpg']],
+                    'gallery' => ['img/hotels/sanctuary-lodge-1.webp', 'img/hotels/sanctuary-lodge-2.webp', 'img/hotels/sanctuary-lodge-3.webp', 'img/hotels/sanctuary-lodge-4.webp', 'img/hotels/sanctuary-lodge-5.webp']],
                 ['img' => 'img/hotels/miraflores-park-5.webp', 'place' => 'Lima', 'name' => 'Miraflores Park Hotel', 'desc' => 'Una torre frente al mar sobre el Malecón de Lima, con vistas panorámicas a la ciudad y al Pacífico.',
-                    'gallery' => ['img/hotels/miraflores-park-5.jpg', 'img/hotels/miraflores-park-1.jpg', 'img/hotels/miraflores-park-2.jpg', 'img/hotels/miraflores-park-3.jpg', 'img/hotels/miraflores-park-4.jpg']],
+                    'gallery' => ['img/hotels/miraflores-park-5.webp', 'img/hotels/miraflores-park-1.webp', 'img/hotels/miraflores-park-2.webp', 'img/hotels/miraflores-park-3.webp', 'img/hotels/miraflores-park-4.webp']],
                 ['img' => 'img/hotels/titilaka-1.webp', 'place' => 'Puno', 'name' => 'Titilaka Hotel', 'desc' => 'Un lodge de suites en su propia península privada sobre el lago Titicaca, el lago navegable más alto del mundo.',
-                    'gallery' => ['img/hotels/titilaka-1.jpg', 'img/hotels/titilaka-2.jpg', 'img/hotels/titilaka-3.jpg', 'img/hotels/titilaka-4.jpg']],
+                    'gallery' => ['img/hotels/titilaka-1.webp', 'img/hotels/titilaka-2.webp', 'img/hotels/titilaka-3.webp', 'img/hotels/titilaka-4.webp']],
                 ['img' => 'img/hotels/reserva-amazonica-1.webp', 'place' => 'Puerto Maldonado', 'name' => 'Reserva Amazonas Hotel', 'desc' => 'Un eco-lodge carbono neutral, en el corazón de una reserva privada de 17.000 hectáreas en la Amazonía.',
-                    'gallery' => ['img/hotels/reserva-amazonica-1.jpg', 'img/hotels/reserva-amazonica-2.jpg', 'img/hotels/reserva-amazonica-3.jpg', 'img/hotels/reserva-amazonica-4.jpg']],
+                    'gallery' => ['img/hotels/reserva-amazonica-1.webp', 'img/hotels/reserva-amazonica-2.webp', 'img/hotels/reserva-amazonica-3.webp', 'img/hotels/reserva-amazonica-4.webp']],
                 ['img' => 'img/hotels/hotel-b-1.webp', 'place' => 'Lima', 'name' => 'B Hotel', 'desc' => 'La única dirección Relais & Châteaux de Lima, una mansión Belle Époque convertida en hotel boutique de arte en Barranco.',
-                    'gallery' => ['img/hotels/hotel-b-1.jpg', 'img/hotels/hotel-b-2.jpg', 'img/hotels/hotel-b-3.jpg', 'img/hotels/hotel-b-4.jpg', 'img/hotels/hotel-b-5.jpg']],
+                    'gallery' => ['img/hotels/hotel-b-1.webp', 'img/hotels/hotel-b-2.webp', 'img/hotels/hotel-b-3.webp', 'img/hotels/hotel-b-4.webp', 'img/hotels/hotel-b-5.webp']],
                 ['img' => 'img/hotels/casa-cartagena-1.webp', 'place' => 'Cusco', 'name' => 'Casa Cartagena', 'desc' => 'Una mansión colonial del siglo XVI en el centro histórico de Cusco, reinventada como hotel boutique y spa cinco estrellas.',
-                    'gallery' => ['img/hotels/casa-cartagena-1.jpg', 'img/hotels/casa-cartagena-2.jpg', 'img/hotels/casa-cartagena-3.jpg', 'img/hotels/casa-cartagena-4.jpg', 'img/hotels/casa-cartagena-5.jpg']],
+                    'gallery' => ['img/hotels/casa-cartagena-1.webp', 'img/hotels/casa-cartagena-2.webp', 'img/hotels/casa-cartagena-3.webp', 'img/hotels/casa-cartagena-4.webp', 'img/hotels/casa-cartagena-5.webp']],
                 ['img' => 'img/hotels/casona-inkaterra-1.webp', 'place' => 'Valle Sagrado', 'name' => 'Casona Inkaterra', 'desc' => 'Una hacienda contemporánea sobre 100 acres del Valle Sagrado, enmarcada por los Andes.',
-                    'gallery' => ['img/hotels/casona-inkaterra-1.jpg', 'img/hotels/casona-inkaterra-2.jpg', 'img/hotels/casona-inkaterra-3.jpg']],
+                    'gallery' => ['img/hotels/casona-inkaterra-1.webp', 'img/hotels/casona-inkaterra-2.webp', 'img/hotels/casona-inkaterra-3.webp']],
             ];
         @endphp
         @include('layouts.partials.hotel-wall', [
@@ -259,6 +259,5 @@
                 <p class="reviews__cta-note">Cu&eacute;ntanos tus fechas e ideas &mdash; respondemos en menos de un d&iacute;a h&aacute;bil.</p>
                 <button type="button" class="btn-brand btn-brand--primary" data-contact-open>Planificar mi viaje</button>
             </div>
-        </div>
     </section>
 @endsection

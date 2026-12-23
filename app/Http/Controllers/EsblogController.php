@@ -141,15 +141,9 @@ class EsblogController extends Controller
     {
         $blog = Esblog::findOrFail($id);
 
-        if ($blog->imgThumb) {
-            if (file_exists(public_path('img/thumb/' . $blog->imgThumb))) {
-                unlink(public_path('img/thumb/' . $blog->imgThumb));
-            }
-        }
-
-        if ($blog->imgFull) {
-            if (file_exists(public_path('img/full/' . $blog->imgFull))) {
-                unlink(public_path('img/full/' . $blog->imgFull));
+        foreach ([$blog->imgThumb, $blog->imgFull] as $ruta) {
+            if ($ruta && is_file(public_path($ruta))) {
+                @unlink(public_path($ruta));
             }
         }
 

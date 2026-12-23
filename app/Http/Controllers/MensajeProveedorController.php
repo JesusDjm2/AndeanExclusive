@@ -52,11 +52,12 @@ class MensajeProveedorController extends Controller
             'asunto' => 'required|string|max:255',
             'cuerpo' => 'required|string|max:10000',
             'con_orden' => 'nullable|boolean',
-            'archivo_adjunto' => 'nullable|file|max:20480',
+            'archivo_adjunto' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,csv,txt|max:20480',
         ], [
             'para.required' => 'Indica al menos un correo de destinatario.',
             'asunto.required' => 'Escribe el asunto.',
             'cuerpo.required' => 'Escribe el mensaje.',
+            'archivo_adjunto.mimes' => 'Formato de archivo no permitido (usa PDF, imagen, Office, CSV o TXT).',
             'archivo_adjunto.max' => 'El archivo adjunto no puede superar los 20 MB.',
         ]);
 

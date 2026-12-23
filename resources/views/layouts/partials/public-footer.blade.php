@@ -44,7 +44,7 @@
             </div>
         </div>
         <div>
-            <h5 class="site-footer__title">{{ $t['query'] }}</h5>
+            <h3 class="site-footer__title">{{ $t['query'] }}</h3>
             <ul class="site-footer__links">
                 <li><a href="{{ route($aboutRoute) }}">{{ $t['about'] }}</a></li>
                 <li><a href="{{ route($testimonialsRoute) }}">{{ $t['testimonials'] }}</a></li>
@@ -53,7 +53,7 @@
             </ul>
         </div>
         <div>
-            <h5 class="site-footer__title">{{ $t['contact'] }}</h5>
+            <h3 class="site-footer__title">{{ $t['contact'] }}</h3>
             <div class="site-footer__contact">
                 <a href="mailto:operaciones@andeanexclusivetours.com"><i class="fa fa-envelope" aria-hidden="true"></i>operaciones@andeanexclusivetours.com</a>
                 <a href="mailto:ventas@andeanexclusivetours.com"><i class="fa fa-envelope" aria-hidden="true"></i>ventas@andeanexclusivetours.com</a>
@@ -62,7 +62,7 @@
             </div>
         </div>
         <div>
-            <h5 class="site-footer__title">{{ $t['touch'] }}</h5>
+            <h3 class="site-footer__title">{{ $t['touch'] }}</h3>
             <p class="site-footer__hint">{{ $t['cta'] }}</p>
             <div class="site-footer__cta">
                 <a href="mailto:operaciones@andeanexclusivetours.com" class="btn-brand btn-brand--primary btn-brand--sm" data-contact-open>{{ $t['contact'] }}</a>

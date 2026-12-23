@@ -15,6 +15,7 @@ import { initProgramaHover } from './programa-hover';
 import { initAuthVideo } from './auth-video';
 import { initPreloader } from './preloader';
 import { initAdminConstellation } from './admin-constellation';
+import { initQuickSearch } from './quick-search';
 
 window.bootstrap = bootstrap;
 
@@ -262,6 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initAuthVideo();
     initHistorialModal(bootstrap);
     initAdminConstellation();
+    initQuickSearch(bootstrap);
 
     // Reubicar cualquier modal al <body> antes de mostrarse para evitar que quede atrapado
     // detrás del backdrop por el stacking context (z-index) de .admin-main

@@ -60,6 +60,7 @@ class Permisos
         ],
         'programas.gestionar' => [
             'programas.create', 'programas.store', 'programas.update', 'programas.enviar-correo', 'programas.notificaciones.store',
+            'programas.actualizar-cotizacion',
             'programas.duplicar', 'programas.duplicar.store', 'programas.plantilla.store', 'programas.plantilla.destroy',
             'clientes.create', 'clientes.store', 'clientes.update', 'clientes.destroy',
             'paxs.create', 'paxs.store', 'paxs.edit', 'paxs.update', 'paxs.destroy',
@@ -71,8 +72,9 @@ class Permisos
         'servicios.gestionar' => ['servicios.estado', 'servicios.asignar', 'reservas.lote', 'servicios.enviar-orden', 'servicios.mensaje.enviar', 'servicios.mensaje.respuesta'],
         'proveedores.gestionar' => [
             'proveedors.create', 'proveedors.store', 'proveedors.edit', 'proveedors.update', 'proveedors.destroy',
+            'proveedors.habitaciones.store', 'proveedors.habitaciones.destroy', 'proveedors.hotel.foto',
             'categoriasproveedor.create', 'categoriasproveedor.store', 'categoriasproveedor.edit', 'categoriasproveedor.update', 'categoriasproveedor.destroy',
-            'hotel.create', 'hotel.store', 'hotel.edit', 'hotel.update', 'hotel.destroy',
+            'hotel.create', 'hotel.store', 'hotel.edit', 'hotel.update', 'hotel.destroy', 'hotel.rapido',
             'tarifas.create', 'tarifas.store', 'tarifas.edit', 'tarifas.update', 'tarifas.destroy',
             'tarifario-maestro.create', 'tarifario-maestro.store', 'tarifario-maestro.edit', 'tarifario-maestro.update', 'tarifario-maestro.destroy',
             'tarifario-maestro.tipo-cambio',
@@ -104,7 +106,7 @@ class Permisos
                 'home',
                 'tours.*', 'categories.*', 'estours.*', 'categorias.*',
                 'enblogs.*', 'esblogs.*', 'entags.*', 'estags.*',
-                'imagenes.*', 'ayuda.*',
+                'imagenes.*', 'ayuda.*', 'buscar.global',
             ];
             return Str::is($rutasPermitidas, $ruta);
         }

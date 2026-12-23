@@ -11,11 +11,19 @@ use App\Models\Estour;
 use App\Models\Tour;
 use App\Models\TourCategory;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 class SitemapController extends Controller
 {
     public function index(): Response
+    {
+        $xml = Cache::remember('public.sitemap.xml', now()->addHour(), fn () => $this->buildXml());
+
+        return response($xml, 200)->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
+    private function buildXml(): string
     {
         $urls = [];
 
@@ -111,6 +119,6 @@ class SitemapController extends Controller
         }
         $xml .= '</urlset>';
 
-        return response($xml, 200)->header('Content-Type', 'application/xml; charset=UTF-8');
+        return $xml;
     }
 }

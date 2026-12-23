@@ -155,7 +155,10 @@ class ServicioController extends Controller
         $path = PrivateFiles::absolutePath($pago->comprobante);
         abort_unless($path, 404);
 
-        return response()->file($path);
+        return response()->file($path, [
+            'Cache-Control' => 'no-store, private',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /** Historial del servicio (fragmento HTML para el modal). */

@@ -82,6 +82,14 @@
                 </nav>
 
                 <div class="admin-topbar__actions">
+                    @if ($authUser)
+                        <button type="button" class="ae-qsearch-trigger" data-quick-search-open aria-label="Buscar en el panel (Ctrl+K)" title="Buscar en el panel (Ctrl+K)">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <span class="d-none d-xl-inline">Buscar…</span>
+                            <kbd class="d-none d-xl-inline">Ctrl K</kbd>
+                        </button>
+                    @endif
+
                     @if ($canEdit && ! request()->routeIs('home', 'programas.*'))
                         <a href="{{ route('programas.create') }}" class="btn btn-primary btn-sm d-none d-md-inline-flex">
                             <i class="fas fa-plus" aria-hidden="true"></i> Nuevo programa
@@ -143,6 +151,7 @@
 
     @if ($authUser)
         @include('ayuda.partials.panel')
+        @include('admin.partials.quick-search-modal')
     @endif
 
     {{-- jQuery: lo usan DataTables y scripts de algunas vistas --}}

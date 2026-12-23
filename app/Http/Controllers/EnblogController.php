@@ -103,7 +103,12 @@ class EnblogController extends Controller
     }
     public function destroy($id)
     {
-        $blog = Enblog::find($id);
+        $blog = Enblog::findOrFail($id);
+        foreach ([$blog->imgThumb, $blog->imgFull] as $ruta) {
+            if ($ruta && is_file(public_path($ruta))) {
+                @unlink(public_path($ruta));
+            }
+        }
         $blog->delete();
         return redirect()->route('enblogs.index')->with('success', 'Blog eliminado exitosamente');
     }

@@ -157,7 +157,7 @@
                                     </td>
                                     <td class="text-center">
                                         <div class="btn-group btn-group-sm" role="group">
-                                            <a href="{{ url($tour->slug) }}" target="_blank" rel="noopener"
+                                            <a href="{{ route('tour.show', $tour->slug) }}" target="_blank" rel="noopener"
                                                 class="btn btn-outline-secondary" title="Ver en sitio web">
                                                 <i class="fas fa-external-link-alt"></i>
                                             </a>

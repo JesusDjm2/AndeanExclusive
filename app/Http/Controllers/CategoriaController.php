@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categoria;
-use App\Models\Proveedor;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Class CategoriaController
@@ -16,7 +14,6 @@ class CategoriaController extends Controller
     public function index()
     {
         $categorias = Categoria::paginate();
-        $proveedor = Proveedor::all();
         return view('proveedor.categoria.index', compact('categorias'))
             ->with('i', (request()->input('page', 1) - 1) * $categorias->perPage());
     }
@@ -44,7 +41,7 @@ class CategoriaController extends Controller
      */
     public function show($id)
     {
-        $categorias = Categoria::find($id)->proveedors;
+        $categorias = Categoria::findOrFail($id)->proveedors;
         return view('proveedor.categoria.show', compact('categorias'));
     }
     /**
@@ -55,7 +52,7 @@ class CategoriaController extends Controller
      */
     public function edit($id)
     {
-        $categoria = Categoria::find($id);
+        $categoria = Categoria::findOrFail($id);
 
         return view('proveedor.categoria.edit', compact('categoria'));
     }
@@ -79,7 +76,7 @@ class CategoriaController extends Controller
      */
     public function destroy($id)
     {
-        $categoria = Categoria::find($id)->delete();
+        Categoria::findOrFail($id)->delete();
 
         return redirect()->route('categoriasproveedor.index')
             ->with('success', 'Categoria borrada exitosamente!');

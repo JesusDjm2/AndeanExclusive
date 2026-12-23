@@ -24,6 +24,7 @@ use App\Http\Controllers\OperacionesController;
 use App\Http\Controllers\ReservasController;
 use App\Http\Controllers\AvisoController;
 use App\Http\Controllers\AyudaController;
+use App\Http\Controllers\BuscarGlobalController;
 use App\Http\Controllers\CuentasPorPagarController;
 use App\Http\Controllers\DatosPasajerosController;
 use App\Http\Controllers\NotificacionController;
@@ -49,12 +50,6 @@ use Illuminate\Support\Facades\Route;
 
 // Sin registro público: los usuarios los crea un administrador (Usuarios → Nuevo, UserController@create).
 Auth::routes(['register' => false]);
-Route::get('/logout', function () {
-    Auth::logout();
-    request()->session()->invalidate();
-    request()->session()->regenerateToken();
-    return redirect()->route('login');
-})->name('logout.get');
 // Máx. 5 intentos de acceso por minuto (protección contra fuerza bruta).
 Route::middleware(['web', 'panel.es', 'throttle:5,1'])->post('/login', [UserController::class, 'login'])->name('login.submit');
 
@@ -84,6 +79,7 @@ Route::middleware(['panel.es', 'auth', 'role:administrador|operaciones|contabili
         Route::resource('esblogs', EsblogController::class)->names('esblogs');
         Route::resource('imagenes', ImagenController::class)->names('imagenes');
         Route::get('/home', [HomeController::class, 'index'])->name('home');
+        Route::get('buscar-global', BuscarGlobalController::class)->name('buscar.global');
         Route::get('movimientos', [MovimientoController::class, 'index'])->name('movimientos.index');
         Route::get('ayuda', [AyudaController::class, 'index'])->name('ayuda.index');
         Route::get('ayuda/guia', [AyudaController::class, 'guia'])->name('ayuda.guia');
@@ -179,7 +175,7 @@ Route::middleware(['panel.es', 'auth', 'role:administrador|operaciones|contabili
 
 // Itinerario del cliente: enlace secreto por token (no por ID secuencial, que permitía recorrer todos los programas).
 Route::get('itinerario/{programa:token}', [ProgramaController::class, 'show'])->name('itinerario');
-// El cliente completa los datos de sus viajeros desde su enlace privado.
+// Gestión de pasajeros desde el enlace del itinerario (restringido a administradores con sesión).
 Route::post('itinerario/{programa:token}/aceptar', [AceptacionController::class, 'store'])->middleware('throttle:10,1')->name('itinerario.aceptar');
 Route::get('itinerario/{programa:token}/pasajeros', [DatosPasajerosController::class, 'edit'])->name('itinerario.pasajeros');
 Route::put('itinerario/{programa:token}/pasajeros', [DatosPasajerosController::class, 'update'])->middleware('throttle:10,1')->name('itinerario.pasajeros.update');

@@ -839,7 +839,33 @@ function initDirtyGuard(root) {
     root.querySelector('[data-itinerario]')?.addEventListener('click', (event) => {
         if (event.target.closest('[data-svc-add], [data-svc-remove]')) markDirty();
     });
-    form.addEventListener('submit', () => { dirty = false; });
+    const saveButtons = [...root.querySelectorAll('#programa-form [data-save], [data-save][form="programa-form"]')];
+    let submitting = false;
+    form.addEventListener('submit', (event) => {
+        if (event.defaultPrevented) return;
+        if (submitting) {
+            event.preventDefault();
+            return;
+        }
+        submitting = true;
+        dirty = false;
+        saveButtons.forEach((btn) => {
+            if (!btn.dataset.prevHtml) btn.dataset.prevHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1" aria-hidden="true"></i> Guardando...';
+        });
+    });
+
+    window.addEventListener('pageshow', (event) => {
+        if (!event.persisted) return;
+        submitting = false;
+        saveButtons.forEach((btn) => {
+            btn.disabled = false;
+            btn.removeAttribute('aria-busy');
+            if (btn.dataset.prevHtml) btn.innerHTML = btn.dataset.prevHtml;
+        });
+    });
 
     // CKEditor no dispara eventos en el <textarea>: escuchar su propio cambio.
     window.CKEDITOR?.on('instanceReady', (event) => event.editor.on('change', markDirty));

@@ -85,11 +85,11 @@ class MensajesProveedorTest extends TestCase
         $servicio = $this->servicio();
         $this->actingAs($this->usuario('reservas'))->post("/servicios/{$servicio->id}/mensaje", $this->envio('solicitud'));
 
-        $this->get('/mensajes-proveedores')->assertOk()->assertSee('Esperando respuesta')->assertSee('Guía Machu Picchu')->assertSee('Asunto de prueba');
+        $this->followingRedirects()->get('/mensajes-proveedores')->assertOk()->assertSee('Esperando respuesta')->assertSee('Guía Machu Picchu')->assertSee('Asunto de prueba');
         $this->get("/proveedors/{$servicio->proveedor_id}")->assertOk()->assertSee('Mensajes con el proveedor')->assertSee('Asunto de prueba');
 
         $this->actingAs($this->usuario('contabilidad'));
-        $this->get('/mensajes-proveedores')->assertOk();
+        $this->followingRedirects()->get('/mensajes-proveedores')->assertOk();
         $this->get("/servicios/{$servicio->id}/mensaje")->assertOk()->assertDontSee('Enviar al proveedor');
         $this->post("/servicios/{$servicio->id}/mensaje", $this->envio('consulta'))->assertForbidden();
         $this->post("/servicios/{$servicio->id}/respuesta", ['resultado' => 'otro'])->assertForbidden();
